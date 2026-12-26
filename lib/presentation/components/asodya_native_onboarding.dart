@@ -19,6 +19,7 @@ import 'asodya_card.dart';
 import 'asodya_empty_state.dart';
 import 'asodya_floating_avatar.dart';
 import 'asodya_logo.dart';
+import 'asodya_shell_view_models.dart';
 import 'asodya_version_label.dart';
 
 /// Native-only onboarding flow with branded app header, 3 skippable value
@@ -365,7 +366,6 @@ class _AsodyaNativeOnboardingState extends State<AsodyaNativeOnboarding> {
           linkKey: AsodyaNativeOnboarding.privacyLinkKey,
           checked: _acceptedPrivacy,
           title: 'I accept the Privacy Policy',
-          subtitle: AsodyaUrls.privacyPolicyUri.toString(),
           linkLabel: 'Read Privacy Policy',
           onChanged: _submitting
               ? null
@@ -379,7 +379,6 @@ class _AsodyaNativeOnboardingState extends State<AsodyaNativeOnboarding> {
           linkKey: AsodyaNativeOnboarding.termsLinkKey,
           checked: _acceptedTerms,
           title: 'I accept the Terms of Service',
-          subtitle: AsodyaUrls.termsOfServiceUri.toString(),
           linkLabel: 'Read Terms of Service',
           onChanged: _submitting
               ? null
@@ -588,7 +587,6 @@ class _LegalConsentCheckTile extends StatelessWidget {
     required this.linkKey,
     required this.checked,
     required this.title,
-    required this.subtitle,
     required this.linkLabel,
     required this.onChanged,
     required this.onOpenLink,
@@ -598,7 +596,6 @@ class _LegalConsentCheckTile extends StatelessWidget {
   final Key linkKey;
   final bool checked;
   final String title;
-  final String subtitle;
   final String linkLabel;
   final ValueChanged<bool>? onChanged;
   final VoidCallback onOpenLink;

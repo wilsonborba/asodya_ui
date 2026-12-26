@@ -50,10 +50,14 @@ class AsodyaUserAvatar extends StatefulWidget {
   });
 
   /// Convenience constructor reading identity fields from [profile].
+  ///
+  /// Supply [accessLevelOverride] when a parent shell overrides the effective
+  /// access level for Admin portal visibility.
   factory AsodyaUserAvatar.fromProfile(
     AsodyaUserProfile profile, {
     Key? key,
     AsodyaAppId? app,
+    int? accessLevelOverride,
     double size = 34.0,
     String apiBaseUrl = AsodyaUrls.apiBaseUrl,
     ImageProvider? imageProviderOverride,
@@ -73,7 +77,7 @@ class AsodyaUserAvatar extends StatefulWidget {
       userUuidId: profile.userUuidId,
       displayName: profile.displayName,
       email: profile.email,
-      accessLevel: profile.accessLevel,
+      accessLevel: accessLevelOverride ?? profile.accessLevel,
       app: app,
       size: size,
       apiBaseUrl: apiBaseUrl,
@@ -169,11 +173,15 @@ class AsodyaUserAvatar extends StatefulWidget {
   /// Accessibility label for screen readers.
   final String? semanticLabel;
 
-  /// Resolved shared avatar endpoint URI (`GET /user/avatar/v1/{userUuidId}`).
-  Uri get resolvedAvatarUri {
+  /// Resolved shared avatar endpoint URI (`GET /user/avatar/v1/{userUuidId}`),
+  /// or `null` when both [avatarUrlOverride] and [userUuidId] are blank.
+  Uri? get resolvedAvatarUri {
     final String? override = avatarUrlOverride?.trim();
     if (override != null && override.isNotEmpty) {
       return Uri.parse(override);
+    }
+    if (userUuidId.trim().isEmpty) {
+      return null;
     }
     return AsodyaUrls.userAvatarUri(userUuidId, baseUrl: apiBaseUrl);
   }
@@ -260,39 +268,44 @@ class _AsodyaUserAvatarState extends State<AsodyaUserAvatar> {
     AsodyaColorTokens tokens,
     AsodyaMotionTheme motion,
   ) {
-    final ImageProvider provider = widget.imageProviderOverride ??
-        NetworkImage(
-          widget.resolvedAvatarUri.toString(),
-          headers: widget.imageHeaders,
-        );
+    final Uri? avatarUri = widget.resolvedAvatarUri;
+    final ImageProvider? provider = widget.imageProviderOverride ??
+        (avatarUri == null
+            ? null
+            : NetworkImage(
+                avatarUri.toString(),
+                headers: widget.imageHeaders,
+              ));
 
-    final Widget image = Image(
-      key: AsodyaUserAvatar.imageKey,
-      image: provider,
-      width: widget.size,
-      height: widget.size,
-      fit: BoxFit.cover,
-      filterQuality: FilterQuality.medium,
-      excludeFromSemantics: true,
-      frameBuilder: (
-        BuildContext context,
-        Widget child,
-        int? frame,
-        bool wasSynchronouslyLoaded,
-      ) {
-        if (wasSynchronouslyLoaded || frame != null) {
-          return child;
-        }
-        return _buildFallback(tokens);
-      },
-      errorBuilder: (
-        BuildContext context,
-        Object error,
-        StackTrace? stackTrace,
-      ) {
-        return _buildFallback(tokens);
-      },
-    );
+    final Widget visual = provider == null
+        ? _buildFallback(tokens)
+        : Image(
+            key: AsodyaUserAvatar.imageKey,
+            image: provider,
+            width: widget.size,
+            height: widget.size,
+            fit: BoxFit.cover,
+            filterQuality: FilterQuality.medium,
+            excludeFromSemantics: true,
+            frameBuilder: (
+              BuildContext context,
+              Widget child,
+              int? frame,
+              bool wasSynchronouslyLoaded,
+            ) {
+              if (wasSynchronouslyLoaded || frame != null) {
+                return child;
+              }
+              return _buildFallback(tokens);
+            },
+            errorBuilder: (
+              BuildContext context,
+              Object error,
+              StackTrace? stackTrace,
+            ) {
+              return _buildFallback(tokens);
+            },
+          );
 
     final Color borderColor = _focused
         ? tokens.focusRing
@@ -316,7 +329,7 @@ class _AsodyaUserAvatarState extends State<AsodyaUserAvatar> {
           shape: BoxShape.circle,
           border: Border.all(color: borderColor, width: 1.25),
         ),
-        child: ClipOval(child: image),
+        child: ClipOval(child: visual),
       ),
     );
   }

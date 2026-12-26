@@ -13,6 +13,7 @@ import '../icons/asodya_icons.dart';
 import 'asodya_badge.dart';
 import 'asodya_button.dart';
 import 'asodya_logo.dart';
+import 'asodya_shell_view_models.dart';
 import 'asodya_truncated_text.dart';
 import 'asodya_user_avatar.dart';
 import 'asodya_version_label.dart';
@@ -90,8 +91,16 @@ class AsodyaWorkspaceShell extends StatefulWidget {
       ValueKey<String>('asodya_workspace_shell_support_shortcut');
   static const Key adminShortcutKey =
       ValueKey<String>('asodya_workspace_shell_admin_shortcut');
+  static const Key drawerProfileShortcutKey =
+      ValueKey<String>('asodya_workspace_shell_drawer_profile_shortcut');
+  static const Key drawerSupportShortcutKey =
+      ValueKey<String>('asodya_workspace_shell_drawer_support_shortcut');
+  static const Key drawerAdminShortcutKey =
+      ValueKey<String>('asodya_workspace_shell_drawer_admin_shortcut');
   static const Key versionLabelKey =
       ValueKey<String>('asodya_workspace_shell_version_label');
+  static const Key drawerVersionLabelKey =
+      ValueKey<String>('asodya_workspace_shell_drawer_version_label');
   static const Key secondaryPaneKey =
       ValueKey<String>('asodya_workspace_shell_secondary_pane');
 
@@ -487,7 +496,7 @@ class _AsodyaWorkspaceShellState extends State<AsodyaWorkspaceShell> {
                       child: Divider(height: 1, color: tokens.border),
                     ),
                     _WorkspaceNavRow(
-                      key: AsodyaWorkspaceShell.profileShortcutKey,
+                      key: AsodyaWorkspaceShell.drawerProfileShortcutKey,
                       icon: AsodyaIcons.user,
                       label: 'Profile',
                       tooltip: 'Profile',
@@ -496,7 +505,7 @@ class _AsodyaWorkspaceShellState extends State<AsodyaWorkspaceShell> {
                       onTap: () => _handleProfileTap(closeDrawer: true),
                     ),
                     _WorkspaceNavRow(
-                      key: AsodyaWorkspaceShell.supportShortcutKey,
+                      key: AsodyaWorkspaceShell.drawerSupportShortcutKey,
                       icon: AsodyaIcons.support,
                       label: 'Support',
                       tooltip: 'Support',
@@ -506,7 +515,7 @@ class _AsodyaWorkspaceShellState extends State<AsodyaWorkspaceShell> {
                     ),
                     if (widget.canShowAdmin)
                       _WorkspaceNavRow(
-                        key: AsodyaWorkspaceShell.adminShortcutKey,
+                        key: AsodyaWorkspaceShell.drawerAdminShortcutKey,
                         icon: AsodyaIcons.shield,
                         label: 'Admin',
                         tooltip: 'Admin',
@@ -545,7 +554,7 @@ class _AsodyaWorkspaceShellState extends State<AsodyaWorkspaceShell> {
                 border: Border(top: BorderSide(color: tokens.border)),
               ),
               child: AsodyaVersionLabel(
-                key: AsodyaWorkspaceShell.versionLabelKey,
+                key: AsodyaWorkspaceShell.drawerVersionLabelKey,
                 version: widget.version,
                 deployedAt: widget.deployedAt,
               ),
@@ -622,6 +631,7 @@ class _AsodyaWorkspaceShellState extends State<AsodyaWorkspaceShell> {
             AsodyaUserAvatar.fromProfile(
               widget.user!,
               app: widget.app,
+              accessLevelOverride: widget.effectiveAccessLevel,
               size: isMobile ? 30 : 34,
               apiBaseUrl: widget.apiBaseUrl,
               imageProviderOverride: widget.avatarImageProviderOverride,

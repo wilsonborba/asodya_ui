@@ -70,6 +70,62 @@ void main() {
     });
 
     testWidgets(
+      'guards empty userUuidId cleanly by rendering fallback instead of throwing',
+      (WidgetTester tester) async {
+        const AsodyaUserAvatar blankWithName = AsodyaUserAvatar(
+          userUuidId: '   ',
+          displayName: 'Wilson Borba',
+          app: AsodyaAppId.asodya,
+        );
+        expect(blankWithName.resolvedAvatarUri, isNull);
+
+        final List<Uri> openedUris = <Uri>[];
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AsodyaTheme.dark(),
+            home: Scaffold(
+              body: Center(
+                child: AsodyaUserAvatar(
+                  userUuidId: '   ',
+                  displayName: 'Wilson Borba',
+                  app: AsodyaAppId.asodya,
+                  onOpenUri: openedUris.add,
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.byKey(AsodyaUserAvatar.fallbackKey), findsOneWidget);
+        expect(find.text('WB'), findsOneWidget);
+
+        // Main hub Support link omits ?app=asodya consistently.
+        await tester.tap(find.byKey(AsodyaUserAvatar.buttonKey));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(AsodyaUserAvatar.menuSupportKey));
+        await tester.pumpAndSettle();
+        expect(openedUris.last.toString(), 'https://supports.asodya.com');
+
+        // Empty userUuidId with no displayName or email falls back to icon.
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AsodyaTheme.light(),
+            home: const Scaffold(
+              body: Center(
+                child: AsodyaUserAvatar(userUuidId: ''),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.byKey(AsodyaUserAvatar.fallbackKey), findsOneWidget);
+        expect(find.byType(AsodyaIcon), findsOneWidget);
+      },
+    );
+
+    testWidgets(
       'falls back cleanly to uppercase initials when avatar fetch fails',
       (WidgetTester tester) async {
         await tester.pumpWidget(

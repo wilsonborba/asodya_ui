@@ -57,7 +57,8 @@ abstract final class AsodyaUrls {
   static final Uri adminUri = Uri.parse(adminBaseUrl);
 
   /// Builds the canonical Support portal URI (`https://supports.asodya.com`),
-  /// adding `?app=<slug>` when an originating app is supplied.
+  /// adding `?app=<slug>` for sub-apps and omitting the query parameter for the
+  /// main Asodya hub (`asodya`) and the Support portal itself (`supports`).
   static Uri supportUri({
     AsodyaAppId? app,
     String? appSlug,
@@ -65,8 +66,15 @@ abstract final class AsodyaUrls {
     final Uri base = Uri.parse(supportsBaseUrl);
     final String? normalizedSlug = appSlug?.trim().isNotEmpty == true
         ? appSlug!.trim().toLowerCase()
-        : (app != null && app != AsodyaAppId.supports ? app.slug : null);
-    if (normalizedSlug == null || normalizedSlug.isEmpty) {
+        : (app != null &&
+                app != AsodyaAppId.supports &&
+                app != AsodyaAppId.asodya
+            ? app.slug
+            : null);
+    if (normalizedSlug == null ||
+        normalizedSlug.isEmpty ||
+        normalizedSlug == AsodyaAppId.asodya.slug ||
+        normalizedSlug == AsodyaAppId.supports.slug) {
       return base;
     }
     return base.replace(
