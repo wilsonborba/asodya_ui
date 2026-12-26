@@ -213,6 +213,27 @@ void main() {
           find.byKey(AsodyaWorkspaceShell.mobileDrawerKey),
           findsOneWidget,
         );
+        // Distinct drawer shortcut keys avoid duplicate key collisions with tablet rail.
+        expect(
+          find.byKey(AsodyaWorkspaceShell.profileShortcutKey),
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(AsodyaWorkspaceShell.drawerProfileShortcutKey),
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(AsodyaWorkspaceShell.drawerSupportShortcutKey),
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(AsodyaWorkspaceShell.drawerAdminShortcutKey),
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(AsodyaWorkspaceShell.drawerVersionLabelKey),
+          findsOneWidget,
+        );
       },
     );
 
@@ -277,7 +298,7 @@ void main() {
           findsOneWidget,
         );
         expect(
-          find.byKey(AsodyaWorkspaceShell.adminShortcutKey),
+          find.byKey(AsodyaWorkspaceShell.drawerAdminShortcutKey),
           findsNothing,
         );
         expect(
@@ -285,12 +306,60 @@ void main() {
           findsOneWidget,
         );
 
-        await tester.tap(find.byKey(AsodyaWorkspaceShell.supportShortcutKey));
+        await tester
+            .tap(find.byKey(AsodyaWorkspaceShell.drawerSupportShortcutKey));
         await tester.pumpAndSettle();
         expect(
           openedUris.last.toString(),
           'https://supports.asodya.com?app=profile',
         );
+      },
+    );
+
+    testWidgets(
+      'propagates accessLevel override to top-bar AsodyaUserAvatar dropdown menu',
+      (WidgetTester tester) async {
+        tester.view.physicalSize = const Size(1280, 800);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.reset);
+
+        final List<Uri> openedUris = <Uri>[];
+
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AsodyaTheme.dark(),
+            home: AsodyaWorkspaceShell(
+              app: AsodyaAppId.tasks,
+              items: sampleItems,
+              activeItemId: 'inbox',
+              version: '0.3.0',
+              deployedAt: deployedAt,
+              accessLevel: 1,
+              user: const AsodyaUserProfile(
+                userUuidId: 'override-user-1',
+                displayName: 'Wilson Borba',
+                accessLevel: 0,
+              ),
+              avatarImageProviderOverride: const _TestWorkspaceAvatarProvider(),
+              onOpenUri: openedUris.add,
+              body: const Center(child: Text('Tasks workspace')),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(
+          find.byKey(AsodyaWorkspaceShell.adminShortcutKey),
+          findsOneWidget,
+        );
+
+        await tester.tap(find.byKey(AsodyaUserAvatar.buttonKey));
+        await tester.pumpAndSettle();
+
+        expect(find.byKey(AsodyaUserAvatar.menuAdminKey), findsOneWidget);
+        await tester.tap(find.byKey(AsodyaUserAvatar.menuAdminKey));
+        await tester.pumpAndSettle();
+        expect(openedUris.last.toString(), 'https://admin.asodya.com');
       },
     );
 

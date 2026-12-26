@@ -44,7 +44,15 @@ void main() {
         'https://supports.asodya.com?app=tasks',
       );
       expect(
+        AsodyaUrls.supportUri(app: AsodyaAppId.asodya).toString(),
+        'https://supports.asodya.com',
+      );
+      expect(
         AsodyaUrls.supportUri(app: AsodyaAppId.supports).toString(),
+        'https://supports.asodya.com',
+      );
+      expect(
+        AsodyaUrls.supportUri(appSlug: 'asodya').toString(),
         'https://supports.asodya.com',
       );
     });

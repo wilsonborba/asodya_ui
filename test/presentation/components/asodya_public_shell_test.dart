@@ -82,6 +82,9 @@ void main() {
         );
         await tester.pumpAndSettle();
 
+        // R02: top bar stays uncluttered by default (theme toggle defaults off).
+        expect(find.byKey(AsodyaPublicShell.themeToggleKey), findsNothing);
+
         // Brand lockup shows clean sub-app name without "Asodya " prefix and no Home tab.
         expect(find.text('Asodya Tasks'), findsNothing);
         expect(find.text('Home'), findsNothing);
@@ -157,10 +160,8 @@ void main() {
           ],
         );
 
-        // Right controls: Theme toggle and Sign In CTA.
-        await tester.tap(find.byKey(AsodyaPublicShell.themeToggleKey));
+        // Right controls: Sign In CTA present; optional theme toggle works when opted in.
         await tester.tap(find.byKey(AsodyaPublicShell.signInButtonKey));
-        expect(themeToggled, isTrue);
         expect(signedInClicked, isTrue);
 
         // Mandatory footer with Rule 29 version label present.
@@ -169,6 +170,25 @@ void main() {
           find.text('v0.4.0 \u00B7 2026-12-26 15:30:00 ICT'),
           findsOneWidget,
         );
+
+        // Opting into top-bar theme toggle on logged-out desktop works.
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AsodyaTheme.dark(),
+            home: AsodyaPublicShell(
+              app: AsodyaAppId.tasks,
+              version: '0.4.0',
+              deployedAt: deployedAt,
+              showThemeToggleInTopBar: true,
+              onSignIn: () {},
+              onToggleTheme: () => themeToggled = true,
+              body: const Text('Tasks overview body'),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(AsodyaPublicShell.themeToggleKey));
+        expect(themeToggled, isTrue);
       },
     );
 
@@ -187,6 +207,8 @@ void main() {
               version: '1.0.0',
               deployedAt: deployedAt,
               showDownloads: false,
+              showThemeToggleInTopBar: true,
+              onToggleTheme: () {},
               user: const AsodyaUserProfile(
                 userUuidId: 'user-99',
                 displayName: 'Wilson Borba',
@@ -206,6 +228,8 @@ void main() {
           findsNothing,
         );
         expect(find.byKey(AsodyaPublicShell.signInButtonKey), findsNothing);
+        // R02: suppresses standalone theme toggle when authenticated avatar menu owns it.
+        expect(find.byKey(AsodyaPublicShell.themeToggleKey), findsNothing);
         expect(find.byType(AsodyaUserAvatar), findsOneWidget);
       },
     );

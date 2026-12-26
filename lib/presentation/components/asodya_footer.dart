@@ -101,9 +101,7 @@ class AsodyaFooter extends StatelessWidget {
         AsodyaFooterLink(
           id: 'support',
           label: 'Support',
-          uri: AsodyaUrls.supportUri(
-            app: isMainHub ? null : app,
-          ),
+          uri: AsodyaUrls.supportUri(app: app),
         ),
       if (showAbout)
         AsodyaFooterLink(

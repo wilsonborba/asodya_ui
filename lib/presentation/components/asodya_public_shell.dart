@@ -13,6 +13,7 @@ import '../icons/asodya_icons.dart';
 import 'asodya_button.dart';
 import 'asodya_footer.dart';
 import 'asodya_logo.dart';
+import 'asodya_shell_view_models.dart';
 import 'asodya_user_avatar.dart';
 import 'asodya_version_label.dart';
 
@@ -44,7 +45,7 @@ class AsodyaPublicShell extends StatefulWidget {
     this.subTabs = const <AsodyaPublicSubTab>[],
     this.activeSubTabId,
     this.user,
-    this.showThemeToggleInTopBar = true,
+    this.showThemeToggleInTopBar = false,
     this.showFooter = true,
     this.constrainBodyWidth = true,
     this.maxBodyWidth = AsodyaSpacing.contentMaxWidth,
@@ -179,9 +180,7 @@ class _AsodyaPublicShellState extends State<AsodyaPublicShell> {
           destination: AsodyaPublicNavDestination.contact,
           label: 'Contact',
           icon: AsodyaIcons.support,
-          externalUri: AsodyaUrls.supportUri(
-            app: isMainHub ? null : widget.app,
-          ),
+          externalUri: AsodyaUrls.supportUri(app: widget.app),
         ),
     ];
   }
@@ -273,7 +272,8 @@ class _AsodyaPublicShellState extends State<AsodyaPublicShell> {
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: <Widget>[
-                    if (!isMobile &&
+                    if (isDesktop &&
+                        widget.user == null &&
                         widget.showThemeToggleInTopBar &&
                         widget.onToggleTheme != null) ...<Widget>[
                       _CompactIconButton(
@@ -460,11 +460,7 @@ class _AsodyaPublicShellState extends State<AsodyaPublicShell> {
                       onTap: () {
                         Navigator.of(context).maybePop();
                         widget.onOpenUri?.call(
-                          AsodyaUrls.supportUri(
-                            app: widget.app == AsodyaAppId.asodya
-                                ? null
-                                : widget.app,
-                          ),
+                          AsodyaUrls.supportUri(app: widget.app),
                         );
                       },
                     ),
