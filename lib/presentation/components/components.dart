@@ -1,5 +1,11 @@
 export 'asodya_badge.dart';
 export 'asodya_button.dart';
 export 'asodya_card.dart';
+export 'asodya_footer.dart';
+export 'asodya_native_onboarding.dart';
+export 'asodya_public_shell.dart';
+export 'asodya_shell_view_models.dart';
 export 'asodya_truncated_text.dart';
+export 'asodya_user_avatar.dart';
 export 'asodya_version_label.dart';
+export 'asodya_workspace_shell.dart';
