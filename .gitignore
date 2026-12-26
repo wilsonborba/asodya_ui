@@ -1,0 +1,16 @@
+# Flutter / Dart
+.dart_tool/
+.packages
+build/
+pubspec.lock
+*.iml
+
+# Python Logo Studio local runtime
+**/__pycache__/
+*.pyc
+scripts/logo_studio/dal/data/logos.db
+
+# Local docs, cache, secrets
+.cache/
+.env
+docs/

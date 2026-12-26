@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Logo Studio</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="studio-shell">
+    <!-- Fixed 48px Top Bar (Strict brand rule: "Logo Studio" only) -->
+    <header class="topbar">
+      <div class="brand">
+        <img src="/assets/hub_mark.png" alt="Logo Studio" width="26" height="26" class="brand-mark" />
+        <span class="brand-name">Logo Studio</span>
+        <span class="active-badge" id="topAppBadge">Tasks</span>
+      </div>
+      <div class="topbar-actions">
+        <span class="sync-pill" id="syncLabel">Ready</span>
+        <button type="button" class="btn btn-sm" id="topSaveDraftBtn">Save Draft</button>
+        <button type="button" class="btn btn-sm btn-lime" id="topSetOfficialBtn">Set Official</button>
+      </div>
+    </header>
+
+    <!-- Mobile & Tablet Compact Horizontal App Strip (never scrolls vertically away) -->
+    <nav class="compact-app-bar" aria-label="Applications">
+      <div class="compact-app-strip" id="compactAppStrip"></div>
+      <button type="button" class="btn btn-sm btn-ghost" id="compactAddAppBtn" title="Add custom app">+</button>
+    </nav>
+
+    <!-- Main Viewport-Locked Workspace -->
+    <main class="workspace">
+      <!-- LEFT RAIL (Desktop only: Apps + Saved Candidates with independent scroll) -->
+      <aside class="rail-pane">
+        <section class="rail-section">
+          <div class="rail-head">
+            <span class="rail-title">Apps</span>
+            <button type="button" class="mini-btn" id="desktopAddAppToggle">+ Add</button>
+          </div>
+          <div class="add-app-row hidden" id="desktopAddAppRow">
+            <input type="text" id="newAppInput" placeholder="App slug..." />
+            <button type="button" class="btn btn-sm btn-primary" id="addAppConfirmBtn">Add</button>
+          </div>
+          <div class="app-list" id="desktopAppList"></div>
+        </section>
+
+        <section class="rail-section rail-cands">
+          <div class="rail-head">
+            <span class="rail-title">Saved (<span id="desktopCandCount">0</span>)</span>
+            <button type="button" class="mini-btn danger" id="desktopClearBtn">Clear</button>
+          </div>
+          <div class="cand-list" id="desktopCandList"></div>
+        </section>
+      </aside>
+
+      <!-- CENTER CANVAS (ALWAYS VISIBLE ON MOBILE, TABLET & DESKTOP - ZERO SCROLL AWAY) -->
+      <section class="canvas-pane">
+        <div class="canvas-head">
+          <div class="canvas-title-wrap">
+            <h1 class="canvas-title" id="canvasAppTitle">Tasks</h1>
+            <span class="canvas-sub" id="canvasRecipeSummary">solid | txt:T</span>
+          </div>
+          <div class="canvas-tools">
+            <div class="seg seg-compact mobile-only" id="mobileBgToggle">
+              <button type="button" data-stage="dark" class="active">Dark</button>
+              <button type="button" data-stage="light">Light</button>
+            </div>
+            <button type="button" class="btn btn-sm" id="shuffleBtn">Shuffle</button>
+            <button type="button" class="btn btn-sm hide-xs" id="copyRecipeBtn">JSON</button>
+            <button type="button" class="btn btn-sm hide-xs" id="downloadSvgBtn">SVG</button>
+          </div>
+        </div>
+
+        <div class="stage-wrap" id="stageWrap" data-mobile-stage="dark">
+          <div class="stage-card stage-dark">
+            <span class="stage-tag">DARK 120 / 48 / 24</span>
+            <div class="stage-sizes" id="liveDark"></div>
+          </div>
+          <div class="stage-card stage-light">
+            <span class="stage-tag">LIGHT 120 / 48 / 24</span>
+            <div class="stage-sizes" id="liveLight"></div>
+          </div>
+        </div>
+
+        <!-- 1-Click Quick Combos directly under canvas (Desktop & Tablet) -->
+        <div class="combos-bar" id="presetsBar">
+          <button type="button" class="combo-chip" data-preset="letter_only">Pure Letter</button>
+          <button type="button" class="combo-chip" data-preset="symbol_only">Pure Icon</button>
+          <button type="button" class="combo-chip" data-preset="mix_corner">Letter + Corner</button>
+          <button type="button" class="combo-chip" data-preset="mix_stack">Icon + Code</button>
+          <button type="button" class="combo-chip" data-preset="diag_cut">Diagonal Cut</button>
+          <button type="button" class="combo-chip" data-preset="stripe_cut">Left Stripe</button>
+        </div>
+
+        <!-- Tablet Horizontal Candidates Strip (visible on tablet 768-1099px only) -->
+        <div class="tablet-cands-bar">
+          <div class="rail-head">
+            <span class="rail-title">Saved (<span id="tabletCandCount">0</span>)</span>
+            <button type="button" class="mini-btn danger" id="tabletClearBtn">Clear Unselected</button>
+          </div>
+          <div class="tablet-cand-strip" id="tabletCandList"></div>
+        </div>
+      </section>
+
+      <!-- RIGHT / BOTTOM TABBED INSPECTOR (Single tab active at a time -> NO scroll-back-to-preview!) -->
+      <aside class="inspector-pane">
+        <div class="tab-bar" id="inspectorTabs" role="tablist">
+          <button type="button" class="tab-btn active" data-tab="bg" role="tab">BG</button>
+          <button type="button" class="tab-btn" data-tab="text" role="tab">Letters</button>
+          <button type="button" class="tab-btn" data-tab="icon" role="tab">Icons (72)</button>
+          <button type="button" class="tab-btn mobile-only" data-tab="saved" role="tab">Saved (<span id="mobileCandCount">0</span>)</button>
+        </div>
+
+        <div class="inspector-body">
+          <!-- TAB 1: BACKGROUND & GEOMETRIC CUTS -->
+          <div class="tab-panel active" id="panel-bg">
+            <div class="field mobile-only">
+              <label>Quick Combos</label>
+              <div class="combos-inline" id="mobilePresetsBar">
+                <button type="button" class="combo-chip" data-preset="letter_only">Letter</button>
+                <button type="button" class="combo-chip" data-preset="symbol_only">Icon</button>
+                <button type="button" class="combo-chip" data-preset="mix_corner">Corner Mix</button>
+                <button type="button" class="combo-chip" data-preset="mix_stack">Stack</button>
+                <button type="button" class="combo-chip" data-preset="diag_cut">Diagonal</button>
+                <button type="button" class="combo-chip" data-preset="stripe_cut">Stripe</button>
+              </div>
+            </div>
+
+            <div class="field">
+              <label>Container Shape</label>
+              <div class="seg" id="shapeSeg">
+                <button type="button" data-shape="squircle">Squircle</button>
+                <button type="button" data-shape="asym">0px TL</button>
+                <button type="button" data-shape="straight_l">0px Left</button>
+                <button type="button" data-shape="rounded">Rounded</button>
+                <button type="button" data-shape="circle">Circle</button>
+              </div>
+            </div>
+
+            <div class="field">
+              <label>Geometric Cut</label>
+              <div class="seg" id="bgCutSeg">
+                <button type="button" data-bgcut="solid">Solid</button>
+                <button type="button" data-bgcut="diag">Diag</button>
+                <button type="button" data-bgcut="diag_alt">Diag Alt</button>
+                <button type="button" data-bgcut="corner_tr">Corner TR</button>
+                <button type="button" data-bgcut="corner_bl">Corner BL</button>
+                <button type="button" data-bgcut="stripe_l">Left Stripe</button>
+                <button type="button" data-bgcut="stripe_b">Bottom Bar</button>
+                <button type="button" data-bgcut="split_v">Vert Split</button>
+                <button type="button" data-bgcut="frame">Frame</button>
+                <button type="button" data-bgcut="ring">Ring</button>
+              </div>
+            </div>
+
+            <div class="field">
+              <label>
+                <span>Base Color</span>
+                <button type="button" class="mini-btn" id="swapBgBtn">Swap Colors</button>
+              </label>
+              <div class="swatches" id="bg1Swatches"></div>
+            </div>
+
+            <div class="field">
+              <label>Cut / Secondary Color</label>
+              <div class="swatches" id="bg2Swatches"></div>
+            </div>
+          </div>
+
+          <!-- TAB 2: GEOMETRIC LETTERS (MAX 3 CHARS) -->
+          <div class="tab-panel" id="panel-text">
+            <div class="field-row">
+              <div class="field">
+                <label>Letters</label>
+                <div class="seg" id="letterOnSeg">
+                  <button type="button" data-lon="1">Show</button>
+                  <button type="button" data-lon="0">Off</button>
+                </div>
+              </div>
+              <div class="field">
+                <label for="letterInput">Chars (1 to 3, EN/TH/Symbols)</label>
+                <input type="text" id="letterInput" maxlength="9" placeholder="T, T-S, กข, +" />
+              </div>
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label>Letter Geometry</label>
+                <div class="seg" id="letterStyleSeg">
+                  <button type="button" data-lstyle="geo_blocks">Geometric</button>
+                  <button type="button" data-lstyle="clean_bar">Clean Sans</button>
+                </div>
+              </div>
+              <div class="field">
+                <label>Underline</label>
+                <div class="seg" id="letterBarSeg">
+                  <button type="button" data-lbar="0">Off</button>
+                  <button type="button" data-lbar="1">Show</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="field">
+              <label>Placement</label>
+              <div class="seg" id="letterPosSeg">
+                <button type="button" data-lpos="center">Center</button>
+                <button type="button" data-lpos="bl">Bot-Left</button>
+                <button type="button" data-lpos="bottom">Bottom</button>
+                <button type="button" data-lpos="left">Left</button>
+                <button type="button" data-lpos="top">Top</button>
+              </div>
+            </div>
+
+            <div class="field">
+              <label><span>Scale</span><span class="val-chip" id="letterScaleVal">100%</span></label>
+              <input type="range" id="letterScale" min="45" max="120" value="100" />
+            </div>
+
+            <div class="field">
+              <label>
+                <span>Main Stroke Color</span>
+                <button type="button" class="mini-btn" id="swapLetterBtn">Swap Colors</button>
+              </label>
+              <div class="swatches" id="lFgSwatches"></div>
+            </div>
+
+            <div class="field">
+              <label>Geometric Cut Accent</label>
+              <div class="swatches" id="lAccSwatches"></div>
+            </div>
+          </div>
+
+          <!-- TAB 3: MULTI-PART GEOMETRIC ICONS (72) -->
+          <div class="tab-panel" id="panel-icon">
+            <div class="field-row">
+              <div class="field">
+                <label>Icon Layer</label>
+                <div class="seg" id="symOnSeg">
+                  <button type="button" data-son="1">Show</button>
+                  <button type="button" data-son="0">Off</button>
+                </div>
+              </div>
+              <div class="field">
+                <label>Layer Order</label>
+                <div class="seg" id="stackOrderSeg">
+                  <button type="button" data-stack="letters_top">Text Top</button>
+                  <button type="button" data-stack="icon_top">Icon Top</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="field">
+              <div class="icon-filter-bar">
+                <div class="seg seg-compact" id="symCatSeg">
+                  <button type="button" data-cat="all" class="active">All</button>
+                  <button type="button" data-cat="work">Work</button>
+                  <button type="button" data-cat="data">Data</button>
+                  <button type="button" data-cat="cyber">Cyber</button>
+                  <button type="button" data-cat="geo">Geo</button>
+                  <button type="button" data-cat="ui">UI</button>
+                  <button type="button" data-cat="cut">Cuts</button>
+                </div>
+                <input type="text" id="symSearchInput" placeholder="Search 72 geometric icons..." />
+              </div>
+              <div class="sym-grid" id="symbolGrid"></div>
+            </div>
+
+            <div class="field">
+              <label>Placement</label>
+              <div class="seg" id="symPosSeg">
+                <button type="button" data-spos="center">Center</button>
+                <button type="button" data-spos="tr">TR</button>
+                <button type="button" data-spos="tl">TL</button>
+                <button type="button" data-spos="top">Top</button>
+                <button type="button" data-spos="br">BR</button>
+                <button type="button" data-spos="bl">BL</button>
+                <button type="button" data-spos="right">Right</button>
+                <button type="button" data-spos="left">Left</button>
+                <button type="button" data-spos="bottom">Bot</button>
+              </div>
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label><span>Scale</span><span class="val-chip" id="symScaleVal">100%</span></label>
+                <input type="range" id="symScale" min="30" max="115" value="100" />
+              </div>
+              <div class="field">
+                <label><span>Rotate</span><span class="val-chip" id="symRotVal">0 deg</span></label>
+                <input type="range" id="symRot" min="-45" max="45" step="15" value="0" />
+              </div>
+            </div>
+
+            <div class="field">
+              <label>
+                <span>Part A Color</span>
+                <button type="button" class="mini-btn" id="swapSymBtn">Swap A/B</button>
+              </label>
+              <div class="swatches" id="sPartASwatches"></div>
+            </div>
+
+            <div class="field">
+              <label>Part B Cut / Detail Color</label>
+              <div class="swatches" id="sPartBSwatches"></div>
+            </div>
+          </div>
+
+          <!-- TAB 4 (Mobile only): SAVED CANDIDATES + EXPORT -->
+          <div class="tab-panel" id="panel-saved">
+            <div class="rail-head">
+              <span class="rail-title">Saved Drafts</span>
+              <div style="display:flex;gap:6px">
+                <button type="button" class="mini-btn" id="mobileCopyBtn">JSON</button>
+                <button type="button" class="mini-btn" id="mobileSvgBtn">SVG</button>
+                <button type="button" class="mini-btn danger" id="mobileClearBtn">Clear</button>
+              </div>
+            </div>
+            <div class="cand-list" id="mobileCandList"></div>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Minimal Modal for Adding Custom App Slug on Mobile/Tablet -->
+  <div class="modal-backdrop hidden" id="addAppModal">
+    <div class="modal-card">
+      <div class="rail-head">
+        <span class="rail-title">Add Application</span>
+        <button type="button" class="mini-btn" id="closeModalBtn">Close</button>
+      </div>
+      <input type="text" id="modalAppInput" placeholder="e.g. billing, docs, cloud..." />
+      <button type="button" class="btn btn-primary" id="modalAppSaveBtn">Create App</button>
+    </div>
+  </div>
+
+  <script src="/js/domain_svg.js"></script>
+  <script src="/js/dal_api.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>
