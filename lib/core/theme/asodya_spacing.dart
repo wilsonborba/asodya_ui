@@ -45,9 +45,13 @@ abstract final class AsodyaSpacing {
   static const double dialogMaxWidth = 520.0;
   static const double contentMaxWidth = 1200.0;
 
-  // Shell chrome metrics.
+  // Shell chrome metrics (AS3.CHROME.MATRIX.01).
   static const double topBarHeight = 56.0;
-  static const double mobileHeaderHeight = 52.0;
+  static const double mobileHeaderHeight = 56.0;
+  static const double publicDesktopTopBarHeight = 64.0;
+  static const double workspaceDesktopTopBarHeight = 56.0;
+  static const double mobileDrawerWidth = 288.0;
+  static const double tabletDrawerWidth = 300.0;
 
   static bool isMobile(double width) => width < tabletMinWidth;
 
@@ -55,4 +59,12 @@ abstract final class AsodyaSpacing {
       width >= tabletMinWidth && width < desktopMinWidth;
 
   static bool isDesktop(double width) => width >= desktopMinWidth;
+
+  /// Canonical right drawer width: `300px` on tablet, `288px` on mobile,
+  /// clamped safely to [viewportWidth].
+  static double drawerWidthFor(double viewportWidth) {
+    final double base =
+        isTablet(viewportWidth) ? tabletDrawerWidth : mobileDrawerWidth;
+    return base.clamp(0.0, viewportWidth).toDouble();
+  }
 }
