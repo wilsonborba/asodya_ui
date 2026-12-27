@@ -233,10 +233,31 @@ void main() {
             // Supports portal suppresses circular Support footer link.
             expect(find.byKey(AsodyaFooter.linkKey('support')), findsNothing);
 
-            if (viewport.width >= 840) {
+            if (viewport.width >= AsodyaSpacing.desktopMinWidth) {
+              expect(
+                tester
+                    .getSize(find.byKey(AsodyaPortalAuthGate.topBarKey))
+                    .height,
+                AsodyaSpacing.publicDesktopTopBarHeight,
+              );
               expect(find.byKey(AsodyaLanguageSelector.buttonKey), findsOneWidget);
               expect(find.byKey(AsodyaThemeToggle.buttonKey), findsOneWidget);
+              expect(
+                find.byKey(AsodyaPortalAuthGate.mobileMenuButtonKey),
+                findsNothing,
+              );
             } else {
+              expect(
+                tester
+                    .getSize(find.byKey(AsodyaPortalAuthGate.topBarKey))
+                    .height,
+                AsodyaSpacing.mobileHeaderHeight,
+              );
+              expect(
+                find.byKey(AsodyaLanguageSelector.buttonKey),
+                findsNothing,
+              );
+              expect(find.byKey(AsodyaThemeToggle.buttonKey), findsNothing);
               expect(
                 find.byKey(AsodyaPortalAuthGate.mobileMenuButtonKey),
                 findsOneWidget,
@@ -248,6 +269,12 @@ void main() {
               expect(
                 find.byKey(AsodyaPortalAuthGate.mobileDrawerKey),
                 findsOneWidget,
+              );
+              expect(
+                tester
+                    .getSize(find.byKey(AsodyaPortalAuthGate.mobileDrawerKey))
+                    .width,
+                AsodyaSpacing.drawerWidthFor(viewport.width),
               );
               expect(find.text('PREFERENCES'), findsOneWidget);
               expect(
@@ -375,86 +402,259 @@ void main() {
         expect(langPos.dx, lessThan(themePos.dx));
         expect(themePos.dx, lessThan(signInPos.dx));
 
-        // Mobile drawer renders PREFERENCES with separate segmented language and theme row.
-        _setViewport(tester, const Size(390, 844));
-        await tester.pumpAndSettle();
-        await tester.tap(find.byKey(AsodyaPublicShell.mobileMenuButtonKey));
-        await tester.pumpAndSettle();
+        // Mobile (390px) and Tablet Option A (768px) strictly show 56px 2-element top bar and right drawer.
+        for (final double vw in <double>[390.0, 768.0]) {
+          _setViewport(tester, Size(vw, 900));
+          await tester.pumpAndSettle();
+          final Finder topBar = find.byKey(AsodyaPublicShell.topBarKey);
+          expect(
+            tester.getSize(topBar).height,
+            AsodyaSpacing.mobileHeaderHeight,
+          );
+          expect(
+            find.descendant(
+              of: topBar,
+              matching: find.byKey(AsodyaPublicShell.brandButtonKey),
+            ),
+            findsOneWidget,
+          );
+          expect(
+            find.descendant(
+              of: topBar,
+              matching: find.byKey(AsodyaPublicShell.mobileMenuButtonKey),
+            ),
+            findsOneWidget,
+          );
+          expect(find.byKey(AsodyaLanguageSelector.buttonKey), findsNothing);
+          expect(find.byKey(AsodyaPublicShell.themeToggleKey), findsNothing);
+          expect(find.byKey(AsodyaPublicShell.signInButtonKey), findsNothing);
 
-        expect(find.text('PREFERENCES'), findsOneWidget);
-        expect(
-          find.byKey(AsodyaLanguageSelector.segmentedBarKey),
-          findsOneWidget,
-        );
-        expect(find.byKey(AsodyaThemeToggle.drawerRowKey), findsOneWidget);
-        await tester.tap(find.byKey(AsodyaLanguageSelector.segmentKey('th')));
-        expect(lang, 'th');
+          await tester.tap(find.byKey(AsodyaPublicShell.mobileMenuButtonKey));
+          await tester.pumpAndSettle();
+          expect(
+            tester.getSize(find.byKey(AsodyaPublicShell.mobileDrawerKey)).width,
+            AsodyaSpacing.drawerWidthFor(vw),
+          );
+          expect(
+            find.byKey(AsodyaPublicShell.drawerSignInButtonKey),
+            findsOneWidget,
+          );
+          expect(find.text('PREFERENCES'), findsOneWidget);
+          expect(
+            find.byKey(AsodyaLanguageSelector.segmentedBarKey),
+            findsOneWidget,
+          );
+          expect(find.byKey(AsodyaThemeToggle.drawerRowKey), findsOneWidget);
+          await tester.tap(find.byKey(AsodyaLanguageSelector.segmentKey('th')));
+          await tester.pumpAndSettle();
+          expect(lang, 'th');
+          await tester.tap(find.byKey(AsodyaPublicShell.mobileDrawerCloseKey));
+          await tester.pumpAndSettle();
+        }
       },
     );
 
     testWidgets(
-      'AsodyaWorkspaceShell places Language strictly left of Theme strictly left of Avatar on desktop and separates both in mobile drawer',
+      'AsodyaWorkspaceShell enforces AS3.CHROME.MATRIX.01 across 390px, 768px (Tablet Option A), and 1440px (Cortex left sidebar)',
       (WidgetTester tester) async {
-        _setViewport(tester, const Size(1280, 800));
         String lang = 'en';
+        int themeToggles = 0;
+        int signOutCalls = 0;
 
-        await tester.pumpWidget(
-          MaterialApp(
-            theme: AsodyaTheme.dark(),
-            home: AsodyaWorkspaceShell(
-              app: AsodyaAppId.tasks,
-              items: const <AsodyaWorkspaceNavItem>[
-                AsodyaWorkspaceNavItem(
-                  id: 'today',
-                  label: 'Today',
-                  icon: AsodyaIcons.calendar,
-                  showInMobileBottomBar: true,
-                ),
-                AsodyaWorkspaceNavItem(
-                  id: 'board',
-                  label: 'Board',
-                  icon: AsodyaIcons.kanban,
-                  showInMobileBottomBar: true,
-                ),
-              ],
-              activeItemId: 'today',
-              version: '1.4.0',
-              deployedAt: deployedAt,
-              useEndDrawer: true,
-              activeLanguageCode: lang,
-              onSelectLanguage: (String code) => lang = code,
-              onToggleTheme: () {},
-              user: const AsodyaUserProfile(
-                userUuidId: 'user-1',
-                displayName: 'Wilson Borba',
+        Future<void> pumpWorkspace(Size size) async {
+          _setViewport(tester, size);
+          await tester.pumpWidget(
+            MaterialApp(
+              theme: AsodyaTheme.dark(),
+              home: StatefulBuilder(
+                builder: (BuildContext context, StateSetter setLocalState) {
+                  return AsodyaWorkspaceShell(
+                    app: AsodyaAppId.tasks,
+                    items: const <AsodyaWorkspaceNavItem>[
+                      AsodyaWorkspaceNavItem(
+                        id: 'today',
+                        label: 'Today',
+                        icon: AsodyaIcons.calendar,
+                        showInMobileBottomBar: true,
+                      ),
+                      AsodyaWorkspaceNavItem(
+                        id: 'board',
+                        label: 'Board',
+                        icon: AsodyaIcons.kanban,
+                        showInMobileBottomBar: true,
+                      ),
+                    ],
+                    activeItemId: 'today',
+                    version: '1.5.0',
+                    deployedAt: deployedAt,
+                    activeLanguageCode: lang,
+                    onSelectLanguage: (String code) =>
+                        setLocalState(() => lang = code),
+                    onToggleTheme: () => themeToggles++,
+                    onSignOut: () => signOutCalls++,
+                    primaryAction: AsodyaButton(
+                      label: 'New Task',
+                      size: AsodyaButtonSize.small,
+                      onPressed: () {},
+                    ),
+                    sidebarPreferencesExtra: const Text('Extra user setting'),
+                    user: const AsodyaUserProfile(
+                      userUuidId: 'user-1',
+                      displayName: 'Wilson Borba',
+                      email: 'wilson@asodya.com',
+                      accessLevel: 1,
+                    ),
+                    body: const Text('Tasks body'),
+                  );
+                },
               ),
-              body: const Text('Tasks body'),
             ),
+          );
+          await tester.pumpAndSettle();
+        }
+
+        // 1. Desktop 1440x900: minimal 56px top bar with ZERO Theme/Language/Avatar/Burger;
+        //    left sidebar owns expandable bottom-left Profile + Theme + EN|PT|TH + Sign Out.
+        await pumpWorkspace(const Size(1440, 900));
+        final Finder desktopTopBar = find.byKey(AsodyaWorkspaceShell.topBarKey);
+        expect(
+          tester.getSize(desktopTopBar).height,
+          AsodyaSpacing.workspaceDesktopTopBarHeight,
+        );
+        expect(
+          find.byKey(AsodyaWorkspaceShell.primaryActionKey),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(
+            of: desktopTopBar,
+            matching: find.byKey(AsodyaLanguageSelector.buttonKey),
           ),
+          findsNothing,
+        );
+        expect(
+          find.descendant(
+            of: desktopTopBar,
+            matching: find.byType(AsodyaThemeToggle),
+          ),
+          findsNothing,
+        );
+        expect(
+          find.descendant(
+            of: desktopTopBar,
+            matching: find.byType(AsodyaUserAvatar),
+          ),
+          findsNothing,
+        );
+        expect(
+          find.byKey(AsodyaWorkspaceShell.mobileDrawerButtonKey),
+          findsNothing,
+        );
+
+        await tester.tap(
+          find.byKey(AsodyaWorkspaceShell.sidebarAccountTriggerKey),
         );
         await tester.pumpAndSettle();
-
-        final Offset langPos =
-            tester.getTopLeft(find.byKey(AsodyaLanguageSelector.buttonKey));
-        final Offset themePos =
-            tester.getTopLeft(find.byKey(AsodyaWorkspaceShell.themeToggleKey));
-        final Offset avatarPos =
-            tester.getTopLeft(find.byKey(AsodyaUserAvatar.buttonKey));
-
-        expect(langPos.dx, lessThan(themePos.dx));
-        expect(themePos.dx, lessThan(avatarPos.dx));
-
-        // Mobile drawer renders PREFERENCES cleanly.
-        _setViewport(tester, const Size(390, 844));
-        await tester.pumpAndSettle();
-        await tester.tap(find.byKey(AsodyaWorkspaceShell.mobileDrawerButtonKey));
-        await tester.pumpAndSettle();
-        expect(find.text('PREFERENCES'), findsOneWidget);
+        expect(
+          find.byKey(AsodyaWorkspaceShell.sidebarAccountPanelKey),
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(AsodyaWorkspaceShell.profileShortcutKey),
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(AsodyaWorkspaceShell.supportShortcutKey),
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(AsodyaWorkspaceShell.adminShortcutKey),
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(AsodyaWorkspaceShell.themeToggleKey),
+          findsOneWidget,
+        );
         expect(
           find.byKey(AsodyaLanguageSelector.segmentedBarKey),
           findsOneWidget,
         );
-        expect(find.byKey(AsodyaThemeToggle.drawerRowKey), findsOneWidget);
+        expect(find.text('Extra user setting'), findsOneWidget);
+        expect(
+          find.byKey(AsodyaWorkspaceShell.sidebarSignOutKey),
+          findsOneWidget,
+        );
+
+        await tester.tap(find.byKey(AsodyaThemeToggle.drawerRowKey));
+        await tester.tap(find.byKey(AsodyaLanguageSelector.segmentKey('pt')));
+        await tester.tap(find.byKey(AsodyaWorkspaceShell.sidebarSignOutKey));
+        await tester.pumpAndSettle();
+        expect(themeToggles, 1);
+        expect(lang, 'pt');
+        expect(signOutCalls, 1);
+
+        // 2. Mobile (390x844) & Tablet Option A (768x1024): NO tablet rail, strictly 2-element 56px top bar,
+        //    right endDrawer (288px / 300px) with account header, shortcuts, Sign Out, PREFERENCES, and version.
+        for (final Size vp in const <Size>[Size(390, 844), Size(768, 1024)]) {
+          await pumpWorkspace(vp);
+          expect(find.byKey(AsodyaWorkspaceShell.sidebarKey), findsNothing);
+          expect(find.byKey(AsodyaWorkspaceShell.tabletRailKey), findsNothing);
+
+          final Finder topBar = find.byKey(AsodyaWorkspaceShell.topBarKey);
+          expect(
+            tester.getSize(topBar).height,
+            AsodyaSpacing.mobileHeaderHeight,
+          );
+          expect(
+            find.descendant(
+              of: topBar,
+              matching: find.byKey(AsodyaWorkspaceShell.mobileDrawerButtonKey),
+            ),
+            findsOneWidget,
+          );
+          expect(
+            find.descendant(
+              of: topBar,
+              matching: find.byType(AsodyaUserAvatar),
+            ),
+            findsNothing,
+          );
+          expect(
+            find.descendant(
+              of: topBar,
+              matching: find.byKey(AsodyaWorkspaceShell.primaryActionKey),
+            ),
+            findsNothing,
+          );
+
+          await tester.tap(
+            find.byKey(AsodyaWorkspaceShell.mobileDrawerButtonKey),
+          );
+          await tester.pumpAndSettle();
+          expect(
+            tester
+                .getSize(find.byKey(AsodyaWorkspaceShell.mobileDrawerKey))
+                .width,
+            AsodyaSpacing.drawerWidthFor(vp.width),
+          );
+          expect(
+            find.byKey(AsodyaWorkspaceShell.drawerAccountHeaderKey),
+            findsOneWidget,
+          );
+          expect(
+            find.byKey(AsodyaWorkspaceShell.drawerSignOutKey),
+            findsOneWidget,
+          );
+          expect(
+            find.byKey(AsodyaLanguageSelector.segmentedBarKey),
+            findsOneWidget,
+          );
+          expect(find.byKey(AsodyaThemeToggle.drawerRowKey), findsOneWidget);
+          await tester.tap(
+            find.byKey(AsodyaWorkspaceShell.mobileDrawerCloseKey),
+          );
+          await tester.pumpAndSettle();
+        }
       },
     );
   });

@@ -2,46 +2,46 @@
   "updated_at": "2026-12-27T03:00:34+07:00",
   "exported_assets": {
     "tasks": {
-      "svg": "/home/user/Documents/Others/Asodya/asodya_ui/scripts/logo_studio/presentation/assets/logos/tasks.svg",
-      "png_512": "/home/user/Documents/Others/Asodya/asodya_ui/scripts/logo_studio/presentation/assets/logos/tasks_512.png",
-      "png_128": "/home/user/Documents/Others/Asodya/asodya_ui/scripts/logo_studio/presentation/assets/logos/tasks_128.png",
-      "png_48": "/home/user/Documents/Others/Asodya/asodya_ui/scripts/logo_studio/presentation/assets/logos/tasks_48.png"
+      "svg": "scripts/logo_studio/presentation/assets/logos/tasks.svg",
+      "png_512": "scripts/logo_studio/presentation/assets/logos/tasks_512.png",
+      "png_128": "scripts/logo_studio/presentation/assets/logos/tasks_128.png",
+      "png_48": "scripts/logo_studio/presentation/assets/logos/tasks_48.png"
     },
     "annotations": {
-      "svg": "/home/user/Documents/Others/Asodya/asodya_ui/scripts/logo_studio/presentation/assets/logos/annotations.svg",
-      "png_512": "/home/user/Documents/Others/Asodya/asodya_ui/scripts/logo_studio/presentation/assets/logos/annotations_512.png",
-      "png_128": "/home/user/Documents/Others/Asodya/asodya_ui/scripts/logo_studio/presentation/assets/logos/annotations_128.png",
-      "png_48": "/home/user/Documents/Others/Asodya/asodya_ui/scripts/logo_studio/presentation/assets/logos/annotations_48.png"
+      "svg": "scripts/logo_studio/presentation/assets/logos/annotations.svg",
+      "png_512": "scripts/logo_studio/presentation/assets/logos/annotations_512.png",
+      "png_128": "scripts/logo_studio/presentation/assets/logos/annotations_128.png",
+      "png_48": "scripts/logo_studio/presentation/assets/logos/annotations_48.png"
     },
     "certifications": {
-      "svg": "/home/user/Documents/Others/Asodya/asodya_ui/scripts/logo_studio/presentation/assets/logos/certifications.svg",
-      "png_512": "/home/user/Documents/Others/Asodya/asodya_ui/scripts/logo_studio/presentation/assets/logos/certifications_512.png",
-      "png_128": "/home/user/Documents/Others/Asodya/asodya_ui/scripts/logo_studio/presentation/assets/logos/certifications_128.png",
-      "png_48": "/home/user/Documents/Others/Asodya/asodya_ui/scripts/logo_studio/presentation/assets/logos/certifications_48.png"
+      "svg": "scripts/logo_studio/presentation/assets/logos/certifications.svg",
+      "png_512": "scripts/logo_studio/presentation/assets/logos/certifications_512.png",
+      "png_128": "scripts/logo_studio/presentation/assets/logos/certifications_128.png",
+      "png_48": "scripts/logo_studio/presentation/assets/logos/certifications_48.png"
     },
     "cortex": {
-      "svg": "/home/user/Documents/Others/Asodya/asodya_ui/scripts/logo_studio/presentation/assets/logos/cortex.svg",
-      "png_512": "/home/user/Documents/Others/Asodya/asodya_ui/scripts/logo_studio/presentation/assets/logos/cortex_512.png",
-      "png_128": "/home/user/Documents/Others/Asodya/asodya_ui/scripts/logo_studio/presentation/assets/logos/cortex_128.png",
-      "png_48": "/home/user/Documents/Others/Asodya/asodya_ui/scripts/logo_studio/presentation/assets/logos/cortex_48.png"
+      "svg": "scripts/logo_studio/presentation/assets/logos/cortex.svg",
+      "png_512": "scripts/logo_studio/presentation/assets/logos/cortex_512.png",
+      "png_128": "scripts/logo_studio/presentation/assets/logos/cortex_128.png",
+      "png_48": "scripts/logo_studio/presentation/assets/logos/cortex_48.png"
     },
     "reports": {
-      "svg": "/home/user/Documents/Others/Asodya/asodya_ui/scripts/logo_studio/presentation/assets/logos/reports.svg",
-      "png_512": "/home/user/Documents/Others/Asodya/asodya_ui/scripts/logo_studio/presentation/assets/logos/reports_512.png",
-      "png_128": "/home/user/Documents/Others/Asodya/asodya_ui/scripts/logo_studio/presentation/assets/logos/reports_128.png",
-      "png_48": "/home/user/Documents/Others/Asodya/asodya_ui/scripts/logo_studio/presentation/assets/logos/reports_48.png"
+      "svg": "scripts/logo_studio/presentation/assets/logos/reports.svg",
+      "png_512": "scripts/logo_studio/presentation/assets/logos/reports_512.png",
+      "png_128": "scripts/logo_studio/presentation/assets/logos/reports_128.png",
+      "png_48": "scripts/logo_studio/presentation/assets/logos/reports_48.png"
     },
     "parallax": {
-      "svg": "/home/user/Documents/Others/Asodya/asodya_ui/scripts/logo_studio/presentation/assets/logos/parallax.svg",
-      "png_512": "/home/user/Documents/Others/Asodya/asodya_ui/scripts/logo_studio/presentation/assets/logos/parallax_512.png",
-      "png_128": "/home/user/Documents/Others/Asodya/asodya_ui/scripts/logo_studio/presentation/assets/logos/parallax_128.png",
-      "png_48": "/home/user/Documents/Others/Asodya/asodya_ui/scripts/logo_studio/presentation/assets/logos/parallax_48.png"
+      "svg": "scripts/logo_studio/presentation/assets/logos/parallax.svg",
+      "png_512": "scripts/logo_studio/presentation/assets/logos/parallax_512.png",
+      "png_128": "scripts/logo_studio/presentation/assets/logos/parallax_128.png",
+      "png_48": "scripts/logo_studio/presentation/assets/logos/parallax_48.png"
     },
     "oryzelo": {
-      "svg": "/home/user/Documents/Others/Asodya/asodya_ui/scripts/logo_studio/presentation/assets/logos/oryzelo.svg",
-      "png_512": "/home/user/Documents/Others/Asodya/asodya_ui/scripts/logo_studio/presentation/assets/logos/oryzelo_512.png",
-      "png_128": "/home/user/Documents/Others/Asodya/asodya_ui/scripts/logo_studio/presentation/assets/logos/oryzelo_128.png",
-      "png_48": "/home/user/Documents/Others/Asodya/asodya_ui/scripts/logo_studio/presentation/assets/logos/oryzelo_48.png"
+      "svg": "scripts/logo_studio/presentation/assets/logos/oryzelo.svg",
+      "png_512": "scripts/logo_studio/presentation/assets/logos/oryzelo_512.png",
+      "png_128": "scripts/logo_studio/presentation/assets/logos/oryzelo_128.png",
+      "png_48": "scripts/logo_studio/presentation/assets/logos/oryzelo_48.png"
     }
   },
   "apps": {

@@ -17,7 +17,7 @@ Shared Flutter UI/UX design system package for Asodya applications (Web, Android
 
 ## Canonical Laws and Cardless Primitives (`AS3.LAWS.v1`)
 
-`asodya_ui` enforces `AS3.LAWS.v1` (Hippocampus `9a9a1a81e255429dbc57e910fdeb4ccf`):
+`asodya_ui` enforces `AS3.LAWS.v1`:
 
 - **Open Canvas First (`UXG.01`, `UXG.02`, `UXA.02`)**: Use `AsodyaCanvasSection` to group settings, forms, and open-canvas sections directly on the L0 canvas with optional `1px` top dividers, semantic headers, and a `640px` readable lead measure.
 - **Hairline Lists (`UXL.02`, `UXG.01`)**: Use `AsodyaHairlineRow` for calm `1px` hairline-divided rows (`minHeight >= 52px`) instead of stacking bordered cards.

@@ -99,12 +99,37 @@ void main() {
           await tester.pumpAndSettle();
         }
 
-        // Standard user: Admin shortcut hidden.
+        // Standard user: Account shortcuts live inside the bottom-left expandable sidebar account panel.
         await pumpDesktop(accessLevel: 0);
         expect(find.byKey(AsodyaWorkspaceShell.sidebarKey), findsOneWidget);
         expect(
           tester.getSize(find.byKey(AsodyaWorkspaceShell.sidebarKey)).width,
           AsodyaWorkspaceShell.expandedSidebarWidth,
+        );
+        expect(
+          find.byKey(AsodyaWorkspaceShell.sidebarAccountTriggerKey),
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(AsodyaWorkspaceShell.sidebarAccountPanelKey),
+          findsNothing,
+        );
+        expect(
+          find.byKey(AsodyaWorkspaceShell.secondaryPaneKey),
+          findsOneWidget,
+        );
+        expect(
+          find.text('v0.8.1 \u00B7 2026-12-26 18:00:00 ICT'),
+          findsOneWidget,
+        );
+
+        await tester.tap(
+          find.byKey(AsodyaWorkspaceShell.sidebarAccountTriggerKey),
+        );
+        await tester.pumpAndSettle();
+        expect(
+          find.byKey(AsodyaWorkspaceShell.sidebarAccountPanelKey),
+          findsOneWidget,
         );
         expect(
           find.byKey(AsodyaWorkspaceShell.profileShortcutKey),
@@ -117,14 +142,6 @@ void main() {
         expect(
           find.byKey(AsodyaWorkspaceShell.adminShortcutKey),
           findsNothing,
-        );
-        expect(
-          find.byKey(AsodyaWorkspaceShell.secondaryPaneKey),
-          findsOneWidget,
-        );
-        expect(
-          find.text('v0.8.1 \u00B7 2026-12-26 18:00:00 ICT'),
-          findsOneWidget,
         );
 
         // Tap nav item and ecosystem shortcuts.
@@ -140,18 +157,24 @@ void main() {
           ],
         );
 
-        // Collapse and expand sidebar.
+        // Collapse sidebar, then tapping collapsed account avatar expands sidebar + panel.
         await tester.tap(find.byKey(AsodyaWorkspaceShell.sidebarToggleKey));
         await tester.pumpAndSettle();
         expect(
           tester.getSize(find.byKey(AsodyaWorkspaceShell.sidebarKey)).width,
           AsodyaWorkspaceShell.collapsedRailWidth,
         );
-        await tester.tap(find.byKey(AsodyaWorkspaceShell.sidebarToggleKey));
+        await tester.tap(
+          find.byKey(AsodyaWorkspaceShell.sidebarAccountTriggerKey),
+        );
         await tester.pumpAndSettle();
         expect(
           tester.getSize(find.byKey(AsodyaWorkspaceShell.sidebarKey)).width,
           AsodyaWorkspaceShell.expandedSidebarWidth,
+        );
+        expect(
+          find.byKey(AsodyaWorkspaceShell.sidebarAccountPanelKey),
+          findsOneWidget,
         );
 
         // Admin user (accessLevel == 1): Admin shortcut visible and navigates to admin.asodya.com.
@@ -166,7 +189,7 @@ void main() {
     );
 
     testWidgets(
-      'tablet renders adaptive compact rail and opens full drawer on demand',
+      'tablet Option A omits left rail, uses 56px 2-element top bar, and opens 300px right endDrawer',
       (WidgetTester tester) async {
         tester.view.physicalSize = const Size(768, 1024);
         tester.view.devicePixelRatio = 1.0;
@@ -194,7 +217,7 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        expect(find.byKey(AsodyaWorkspaceShell.tabletRailKey), findsOneWidget);
+        expect(find.byKey(AsodyaWorkspaceShell.tabletRailKey), findsNothing);
         expect(find.byKey(AsodyaWorkspaceShell.sidebarKey), findsNothing);
         expect(
           find.byKey(AsodyaWorkspaceShell.secondaryPaneKey),
@@ -203,6 +226,10 @@ void main() {
         expect(
           find.byKey(AsodyaWorkspaceShell.mobileBottomBarKey),
           findsNothing,
+        );
+        expect(
+          tester.getSize(find.byKey(AsodyaWorkspaceShell.topBarKey)).height,
+          AsodyaSpacing.mobileHeaderHeight,
         );
 
         await tester.tap(
@@ -213,9 +240,12 @@ void main() {
           find.byKey(AsodyaWorkspaceShell.mobileDrawerKey),
           findsOneWidget,
         );
-        // Distinct drawer shortcut keys avoid duplicate key collisions with tablet rail.
         expect(
-          find.byKey(AsodyaWorkspaceShell.profileShortcutKey),
+          tester.getSize(find.byKey(AsodyaWorkspaceShell.mobileDrawerKey)).width,
+          AsodyaSpacing.tabletDrawerWidth,
+        );
+        expect(
+          find.byKey(AsodyaWorkspaceShell.drawerAccountHeaderKey),
           findsOneWidget,
         );
         expect(
@@ -317,7 +347,7 @@ void main() {
     );
 
     testWidgets(
-      'propagates accessLevel override to top-bar AsodyaUserAvatar dropdown menu',
+      'propagates accessLevel override to desktop sidebar account panel and omits top-bar avatar',
       (WidgetTester tester) async {
         tester.view.physicalSize = const Size(1280, 800);
         tester.view.devicePixelRatio = 1.0;
@@ -349,15 +379,22 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(
+          find.descendant(
+            of: find.byKey(AsodyaWorkspaceShell.topBarKey),
+            matching: find.byType(AsodyaUserAvatar),
+          ),
+          findsNothing,
+        );
+        await tester.tap(
+          find.byKey(AsodyaWorkspaceShell.sidebarAccountTriggerKey),
+        );
+        await tester.pumpAndSettle();
+
+        expect(
           find.byKey(AsodyaWorkspaceShell.adminShortcutKey),
           findsOneWidget,
         );
-
-        await tester.tap(find.byKey(AsodyaUserAvatar.buttonKey));
-        await tester.pumpAndSettle();
-
-        expect(find.byKey(AsodyaUserAvatar.menuAdminKey), findsOneWidget);
-        await tester.tap(find.byKey(AsodyaUserAvatar.menuAdminKey));
+        await tester.tap(find.byKey(AsodyaWorkspaceShell.adminShortcutKey));
         await tester.pumpAndSettle();
         expect(openedUris.last.toString(), 'https://admin.asodya.com');
       },
@@ -396,6 +433,10 @@ void main() {
           find.byType(AsodyaLogo).first,
         );
         expect(logo.resolvedAssetPath, AsodyaAppId.mainLogoAsset);
+        await tester.tap(
+          find.byKey(AsodyaWorkspaceShell.sidebarAccountTriggerKey),
+        );
+        await tester.pumpAndSettle();
         expect(
           find.byKey(AsodyaWorkspaceShell.adminShortcutKey),
           findsOneWidget,

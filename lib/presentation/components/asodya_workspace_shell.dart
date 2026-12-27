@@ -62,6 +62,7 @@ class AsodyaWorkspaceShell extends StatefulWidget {
     this.languageOptions = AsodyaLanguageOption.defaults,
     this.onSelectLanguage,
     this.drawerPreferencesExtra,
+    this.sidebarPreferencesExtra,
     this.avatarUrlOverride,
     this.user,
     this.accessLevel,
@@ -97,8 +98,24 @@ class AsodyaWorkspaceShell extends StatefulWidget {
   static double proportionalSidebarWidthFor(double screenWidth) =>
       (screenWidth * 0.185).clamp(220.0, 280.0);
 
+  static const Key topBarKey =
+      ValueKey<String>('asodya_workspace_shell_top_bar');
   static const Key sidebarKey =
       ValueKey<String>('asodya_workspace_shell_sidebar');
+  static const Key sidebarAccountTriggerKey =
+      ValueKey<String>('asodya_workspace_shell_sidebar_account_trigger');
+  static const Key sidebarAccountPanelKey =
+      ValueKey<String>('asodya_workspace_shell_sidebar_account_panel');
+  static const Key sidebarSignOutKey =
+      ValueKey<String>('asodya_workspace_shell_sidebar_sign_out');
+  static const Key sidebarSignInKey =
+      ValueKey<String>('asodya_workspace_shell_sidebar_sign_in');
+  static const Key drawerAccountHeaderKey =
+      ValueKey<String>('asodya_workspace_shell_drawer_account_header');
+  static const Key drawerSignOutKey =
+      ValueKey<String>('asodya_workspace_shell_drawer_sign_out');
+  static const Key drawerSignInKey =
+      ValueKey<String>('asodya_workspace_shell_drawer_sign_in');
   static const Key sidebarToggleKey =
       ValueKey<String>('asodya_workspace_shell_sidebar_toggle');
   static const Key sidebarStatusCardKey =
@@ -194,6 +211,10 @@ class AsodyaWorkspaceShell extends StatefulWidget {
   /// Optional extra preferences section rendered inside the slide drawer.
   final Widget? drawerPreferencesExtra;
 
+  /// Optional extra preferences section rendered inside the desktop sidebar's
+  /// expandable bottom-left account panel (defaults to [drawerPreferencesExtra]).
+  final Widget? sidebarPreferencesExtra;
+
   /// Optional explicit versioned avatar URL override forwarded to
   /// [AsodyaUserAvatar].
   final String? avatarUrlOverride;
@@ -241,6 +262,7 @@ class AsodyaWorkspaceShell extends StatefulWidget {
 class _AsodyaWorkspaceShellState extends State<AsodyaWorkspaceShell> {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
   late bool _collapsed = widget.initialCollapsed;
+  bool _accountExpanded = false;
 
   void _handleItemTap(
     AsodyaWorkspaceNavItem item, {
@@ -406,9 +428,18 @@ class _AsodyaWorkspaceShellState extends State<AsodyaWorkspaceShell> {
     final double targetWidth = compact
         ? AsodyaWorkspaceShell.collapsedRailWidth
         : expandedWidth;
-    final double headerHeight = widget.proportionalSidebar
-        ? 60.0
-        : AsodyaSpacing.topBarHeight;
+    final double headerHeight = AsodyaSpacing.workspaceDesktopTopBarHeight;
+    final Widget? resolvedSidebarExtra =
+        widget.sidebarPreferencesExtra ?? widget.drawerPreferencesExtra;
+    final bool hasPreferencesSection =
+        (widget.showThemeToggle && widget.onToggleTheme != null) ||
+            (widget.activeLanguageCode != null &&
+                widget.onSelectLanguage != null) ||
+            widget.languageSelector != null ||
+            resolvedSidebarExtra != null;
+    final bool hasAuthAction =
+        (widget.user != null && widget.onSignOut != null) ||
+            (widget.user == null && widget.onSignIn != null);
 
     return AnimatedContainer(
       key: containerKey,
@@ -423,6 +454,8 @@ class _AsodyaWorkspaceShellState extends State<AsodyaWorkspaceShell> {
         builder: (BuildContext context, BoxConstraints sidebarConstraints) {
           final bool renderCompact =
               compact || sidebarConstraints.maxWidth < 168.0;
+          final double maxPanelHeight =
+              (sidebarConstraints.maxHeight * 0.45).clamp(160.0, 360.0);
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
@@ -515,52 +548,6 @@ class _AsodyaWorkspaceShellState extends State<AsodyaWorkspaceShell> {
                   ),
                 ),
               ),
-              // Built-in ecosystem shortcuts: Profile, Support, Admin (accessLevel == 1).
-              if (widget.showEcosystemShortcuts) ...<Widget>[
-                Divider(height: 1, color: tokens.border),
-                Padding(
-                  padding: const EdgeInsets.all(AsodyaSpacing.sm),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: <Widget>[
-                      _WorkspaceNavRow(
-                        key: AsodyaWorkspaceShell.profileShortcutKey,
-                        icon: AsodyaIcons.user,
-                        label: 'Profile',
-                        tooltip: 'Profile',
-                        active: widget.app == AsodyaAppId.profile &&
-                            widget.activeItemId == 'profile',
-                        compact: renderCompact,
-                        onTap: () =>
-                            _handleProfileTap(closeDrawer: closeDrawerOnTap),
-                      ),
-                      _WorkspaceNavRow(
-                        key: AsodyaWorkspaceShell.supportShortcutKey,
-                        icon: AsodyaIcons.support,
-                        label: 'Support',
-                        tooltip: 'Support',
-                        active: widget.app == AsodyaAppId.supports &&
-                            widget.activeItemId == 'support',
-                        compact: renderCompact,
-                        onTap: () =>
-                            _handleSupportTap(closeDrawer: closeDrawerOnTap),
-                      ),
-                      if (widget.canShowAdmin)
-                        _WorkspaceNavRow(
-                          key: AsodyaWorkspaceShell.adminShortcutKey,
-                          icon: AsodyaIcons.shield,
-                          label: 'Admin',
-                          tooltip: 'Admin',
-                          active: widget.app == AsodyaAppId.admin &&
-                              widget.activeItemId == 'admin',
-                          compact: renderCompact,
-                          onTap: () =>
-                              _handleAdminTap(closeDrawer: closeDrawerOnTap),
-                        ),
-                    ],
-                  ),
-                ),
-              ],
               if (!renderCompact && widget.sidebarStatusCard != null)
                 Padding(
                   padding: const EdgeInsets.fromLTRB(
@@ -574,6 +561,253 @@ class _AsodyaWorkspaceShellState extends State<AsodyaWorkspaceShell> {
                     child: widget.sidebarStatusCard!,
                   ),
                 ),
+              // Bottom-left expandable Account / Profile panel + trigger (AS3.CHROME.MATRIX.01).
+              if (!renderCompact && _accountExpanded)
+                Container(
+                  key: AsodyaWorkspaceShell.sidebarAccountPanelKey,
+                  decoration: BoxDecoration(
+                    color: tokens.surfaceL2,
+                    border: Border(top: BorderSide(color: tokens.border)),
+                  ),
+                  constraints: BoxConstraints(maxHeight: maxPanelHeight),
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.all(AsodyaSpacing.sm),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: <Widget>[
+                        if (widget.showEcosystemShortcuts) ...<Widget>[
+                          _WorkspaceNavRow(
+                            key: AsodyaWorkspaceShell.profileShortcutKey,
+                            icon: AsodyaIcons.user,
+                            label: 'Profile',
+                            tooltip: 'Profile',
+                            active: widget.app == AsodyaAppId.profile &&
+                                widget.activeItemId == 'profile',
+                            compact: false,
+                            onTap: () => _handleProfileTap(),
+                          ),
+                          _WorkspaceNavRow(
+                            key: AsodyaWorkspaceShell.supportShortcutKey,
+                            icon: AsodyaIcons.support,
+                            label: 'Support',
+                            tooltip: 'Support',
+                            active: widget.app == AsodyaAppId.supports &&
+                                widget.activeItemId == 'support',
+                            compact: false,
+                            onTap: () => _handleSupportTap(),
+                          ),
+                          if (widget.canShowAdmin)
+                            _WorkspaceNavRow(
+                              key: AsodyaWorkspaceShell.adminShortcutKey,
+                              icon: AsodyaIcons.shield,
+                              label: 'Admin',
+                              tooltip: 'Admin',
+                              active: widget.app == AsodyaAppId.admin &&
+                                  widget.activeItemId == 'admin',
+                              compact: false,
+                              onTap: () => _handleAdminTap(),
+                            ),
+                        ],
+                        if (widget.showEcosystemShortcuts &&
+                            hasPreferencesSection)
+                          Padding(
+                            padding: const EdgeInsets.symmetric(
+                              vertical: AsodyaSpacing.xs,
+                            ),
+                            child: Divider(height: 1, color: tokens.border),
+                          ),
+                        if (widget.showThemeToggle &&
+                            widget.onToggleTheme != null) ...<Widget>[
+                          KeyedSubtree(
+                            key: AsodyaWorkspaceShell.themeToggleKey,
+                            child: AsodyaThemeToggle.drawerRow(
+                              onPressed: widget.onToggleTheme!,
+                            ),
+                          ),
+                          const SizedBox(height: AsodyaSpacing.xs),
+                        ],
+                        if (widget.activeLanguageCode != null &&
+                            widget.onSelectLanguage != null) ...<Widget>[
+                          AsodyaLanguageSelector.segmented(
+                            activeLanguageCode: widget.activeLanguageCode!,
+                            options: widget.languageOptions,
+                            onSelected: widget.onSelectLanguage!,
+                          ),
+                        ] else if (widget.languageSelector != null) ...<Widget>[
+                          widget.languageSelector!,
+                        ],
+                        if (resolvedSidebarExtra != null) ...<Widget>[
+                          const SizedBox(height: AsodyaSpacing.xs),
+                          resolvedSidebarExtra,
+                        ],
+                        if (hasAuthAction) ...<Widget>[
+                          Padding(
+                            padding: const EdgeInsets.symmetric(
+                              vertical: AsodyaSpacing.xs,
+                            ),
+                            child: Divider(height: 1, color: tokens.border),
+                          ),
+                          if (widget.user != null && widget.onSignOut != null)
+                            _WorkspaceNavRow(
+                              key: AsodyaWorkspaceShell.sidebarSignOutKey,
+                              icon: AsodyaIcons.logout,
+                              label: 'Sign Out',
+                              tooltip: 'Sign Out',
+                              active: false,
+                              compact: false,
+                              iconColor: tokens.semantic.danger.accent,
+                              textColor: tokens.semantic.danger.accent,
+                              onTap: widget.onSignOut!,
+                            )
+                          else if (widget.user == null &&
+                              widget.onSignIn != null)
+                            AsodyaButton(
+                              key: AsodyaWorkspaceShell.sidebarSignInKey,
+                              label: 'Sign In',
+                              size: AsodyaButtonSize.small,
+                              variant: AsodyaButtonVariant.primary,
+                              expand: true,
+                              onPressed: widget.onSignIn,
+                            ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
+              // Account / Profile trigger pinned above version footer.
+              Container(
+                decoration: BoxDecoration(
+                  border: Border(top: BorderSide(color: tokens.border)),
+                ),
+                padding: EdgeInsets.symmetric(
+                  horizontal:
+                      renderCompact ? AsodyaSpacing.xs : AsodyaSpacing.sm,
+                  vertical: AsodyaSpacing.xs,
+                ),
+                child: Material(
+                  color: _accountExpanded && !renderCompact
+                      ? tokens.surfaceL2
+                      : Colors.transparent,
+                  borderRadius: AsodyaRadius.controlBorder,
+                  child: InkWell(
+                    key: AsodyaWorkspaceShell.sidebarAccountTriggerKey,
+                    borderRadius: AsodyaRadius.controlBorder,
+                    onTap: () {
+                      if (renderCompact) {
+                        setState(() {
+                          _collapsed = false;
+                          _accountExpanded = true;
+                        });
+                      } else {
+                        setState(() => _accountExpanded = !_accountExpanded);
+                      }
+                    },
+                    child: Padding(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: renderCompact ? 0 : AsodyaSpacing.xs,
+                        vertical: 8,
+                      ),
+                      child: renderCompact
+                          ? Center(
+                              child: widget.user != null
+                                  ? AsodyaUserAvatar.fromProfile(
+                                      widget.user!,
+                                      app: widget.app,
+                                      accessLevelOverride:
+                                          widget.effectiveAccessLevel,
+                                      size: 32,
+                                      enableMenu: false,
+                                      apiBaseUrl: widget.apiBaseUrl,
+                                      avatarUrl: widget.avatarUrlOverride,
+                                      imageProviderOverride:
+                                          widget.avatarImageProviderOverride,
+                                    )
+                                  : AsodyaIcon(
+                                      AsodyaIcons.user,
+                                      size: 20,
+                                      color: tokens.inkMuted,
+                                    ),
+                            )
+                          : Row(
+                              children: <Widget>[
+                                if (widget.user != null)
+                                  AsodyaUserAvatar.fromProfile(
+                                    widget.user!,
+                                    app: widget.app,
+                                    accessLevelOverride:
+                                        widget.effectiveAccessLevel,
+                                    size: 32,
+                                    enableMenu: false,
+                                    apiBaseUrl: widget.apiBaseUrl,
+                                    avatarUrl: widget.avatarUrlOverride,
+                                    imageProviderOverride:
+                                        widget.avatarImageProviderOverride,
+                                  )
+                                else
+                                  Container(
+                                    width: 32,
+                                    height: 32,
+                                    decoration: BoxDecoration(
+                                      color: tokens.surfaceL2,
+                                      shape: BoxShape.circle,
+                                      border: Border.all(color: tokens.border),
+                                    ),
+                                    alignment: Alignment.center,
+                                    child: AsodyaIcon(
+                                      AsodyaIcons.user,
+                                      size: 16,
+                                      color: tokens.inkMuted,
+                                    ),
+                                  ),
+                                const SizedBox(width: AsodyaSpacing.sm),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: <Widget>[
+                                      AsodyaTruncatedText(
+                                        widget.user?.displayName ?? 'Account',
+                                        style: textTheme.bodySmall?.copyWith(
+                                          color: tokens.inkPrimary,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                      if (widget.user?.email != null &&
+                                          widget.user!.email!
+                                              .trim()
+                                              .isNotEmpty)
+                                        AsodyaTruncatedText(
+                                          widget.user!.email!,
+                                          style: textTheme.labelSmall?.copyWith(
+                                            color: tokens.inkMuted,
+                                          ),
+                                        )
+                                      else if (widget.user == null)
+                                        AsodyaTruncatedText(
+                                          'Preferences',
+                                          style: textTheme.labelSmall?.copyWith(
+                                            color: tokens.inkMuted,
+                                          ),
+                                        ),
+                                    ],
+                                  ),
+                                ),
+                                const SizedBox(width: AsodyaSpacing.xs),
+                                AsodyaIcon(
+                                  _accountExpanded
+                                      ? AsodyaIcons.chevronDown
+                                      : AsodyaIcons.chevronUp,
+                                  size: 14,
+                                  color: tokens.inkMuted,
+                                ),
+                              ],
+                            ),
+                    ),
+                  ),
+                ),
+              ),
               // Version footer (Rule 29 single-line display).
               Container(
                 padding: EdgeInsets.symmetric(
@@ -615,13 +849,25 @@ class _AsodyaWorkspaceShellState extends State<AsodyaWorkspaceShell> {
     );
   }
 
-  Widget _buildDrawer(BuildContext context, AsodyaThemeExtension ext) {
+  Widget _buildDrawer(
+    BuildContext context,
+    AsodyaThemeExtension ext,
+    double viewportWidth,
+  ) {
     final AsodyaColorTokens tokens = ext.colors;
     final TextTheme textTheme = Theme.of(context).textTheme;
-    final double screenWidth = MediaQuery.sizeOf(context).width;
-    final double drawerWidth = widget.proportionalSidebar || widget.useEndDrawer
-        ? AsodyaWorkspaceShell.mobileDrawerWidth.clamp(240.0, screenWidth)
-        : 304.0;
+    final double drawerWidth = AsodyaSpacing.drawerWidthFor(viewportWidth);
+    final bool hasPreferences =
+        (widget.activeLanguageCode != null &&
+                widget.onSelectLanguage != null) ||
+            widget.languageSelector != null ||
+            (widget.showThemeToggle && widget.onToggleTheme != null) ||
+            widget.drawerPreferencesExtra != null;
+    final bool hasAccountSection =
+        widget.user != null ||
+            widget.showEcosystemShortcuts ||
+            widget.onSignIn != null;
+
     return Drawer(
       key: AsodyaWorkspaceShell.mobileDrawerKey,
       width: drawerWidth,
@@ -632,9 +878,7 @@ class _AsodyaWorkspaceShellState extends State<AsodyaWorkspaceShell> {
         child: Column(
           children: <Widget>[
             Container(
-              height: widget.useEndDrawer || widget.proportionalSidebar
-                  ? 60.0
-                  : AsodyaSpacing.mobileHeaderHeight,
+              height: AsodyaSpacing.mobileHeaderHeight,
               padding: const EdgeInsets.symmetric(horizontal: AsodyaSpacing.md),
               decoration: BoxDecoration(
                 border: Border(bottom: BorderSide(color: tokens.border)),
@@ -667,8 +911,8 @@ class _AsodyaWorkspaceShellState extends State<AsodyaWorkspaceShell> {
                     key: AsodyaWorkspaceShell.mobileDrawerCloseKey,
                     icon: AsodyaIcons.close,
                     tooltip: 'Close menu',
-                    size: widget.useEndDrawer ? 44.0 : 34.0,
-                    iconSize: widget.useEndDrawer ? 18.0 : 16.0,
+                    size: 44.0,
+                    iconSize: 18.0,
                     onPressed: () => Navigator.of(context).maybePop(),
                   ),
                 ],
@@ -685,47 +929,129 @@ class _AsodyaWorkspaceShellState extends State<AsodyaWorkspaceShell> {
                     closeDrawerOnTap: true,
                     includeKeys: false,
                   ),
-                  if (widget.showEcosystemShortcuts) ...<Widget>[
+                  if (hasAccountSection) ...<Widget>[
                     Padding(
                       padding: const EdgeInsets.symmetric(
                         vertical: AsodyaSpacing.sm,
                       ),
                       child: Divider(height: 1, color: tokens.border),
                     ),
-                    _WorkspaceNavRow(
-                      key: AsodyaWorkspaceShell.drawerProfileShortcutKey,
-                      icon: AsodyaIcons.user,
-                      label: 'Profile',
-                      tooltip: 'Profile',
-                      active: false,
-                      compact: false,
-                      onTap: () => _handleProfileTap(closeDrawer: true),
-                    ),
-                    _WorkspaceNavRow(
-                      key: AsodyaWorkspaceShell.drawerSupportShortcutKey,
-                      icon: AsodyaIcons.support,
-                      label: 'Support',
-                      tooltip: 'Support',
-                      active: false,
-                      compact: false,
-                      onTap: () => _handleSupportTap(closeDrawer: true),
-                    ),
-                    if (widget.canShowAdmin)
+                    if (widget.user != null)
+                      Padding(
+                        key: AsodyaWorkspaceShell.drawerAccountHeaderKey,
+                        padding: const EdgeInsets.fromLTRB(
+                          AsodyaSpacing.sm,
+                          AsodyaSpacing.xs,
+                          AsodyaSpacing.sm,
+                          AsodyaSpacing.sm,
+                        ),
+                        child: Row(
+                          children: <Widget>[
+                            AsodyaUserAvatar.fromProfile(
+                              widget.user!,
+                              app: widget.app,
+                              accessLevelOverride: widget.effectiveAccessLevel,
+                              size: 32,
+                              enableMenu: false,
+                              apiBaseUrl: widget.apiBaseUrl,
+                              avatarUrl: widget.avatarUrlOverride,
+                              imageProviderOverride:
+                                  widget.avatarImageProviderOverride,
+                            ),
+                            const SizedBox(width: AsodyaSpacing.sm),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                mainAxisSize: MainAxisSize.min,
+                                children: <Widget>[
+                                  AsodyaTruncatedText(
+                                    widget.user!.displayName ??
+                                        widget.user!.email ??
+                                        'Account',
+                                    style: textTheme.bodyMedium?.copyWith(
+                                      color: tokens.inkPrimary,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                  if (widget.user!.email != null &&
+                                      widget.user!.email!.trim().isNotEmpty)
+                                    AsodyaTruncatedText(
+                                      widget.user!.email!,
+                                      style: textTheme.bodySmall?.copyWith(
+                                        color: tokens.inkMuted,
+                                      ),
+                                    ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    if (widget.showEcosystemShortcuts) ...<Widget>[
                       _WorkspaceNavRow(
-                        key: AsodyaWorkspaceShell.drawerAdminShortcutKey,
-                        icon: AsodyaIcons.shield,
-                        label: 'Admin',
-                        tooltip: 'Admin',
+                        key: AsodyaWorkspaceShell.drawerProfileShortcutKey,
+                        icon: AsodyaIcons.user,
+                        label: 'Profile',
+                        tooltip: 'Profile',
                         active: false,
                         compact: false,
-                        onTap: () => _handleAdminTap(closeDrawer: true),
+                        onTap: () => _handleProfileTap(closeDrawer: true),
+                      ),
+                      _WorkspaceNavRow(
+                        key: AsodyaWorkspaceShell.drawerSupportShortcutKey,
+                        icon: AsodyaIcons.support,
+                        label: 'Support',
+                        tooltip: 'Support',
+                        active: false,
+                        compact: false,
+                        onTap: () => _handleSupportTap(closeDrawer: true),
+                      ),
+                      if (widget.canShowAdmin)
+                        _WorkspaceNavRow(
+                          key: AsodyaWorkspaceShell.drawerAdminShortcutKey,
+                          icon: AsodyaIcons.shield,
+                          label: 'Admin',
+                          tooltip: 'Admin',
+                          active: false,
+                          compact: false,
+                          onTap: () => _handleAdminTap(closeDrawer: true),
+                        ),
+                    ],
+                    if (widget.user != null && widget.onSignOut != null)
+                      _WorkspaceNavRow(
+                        key: AsodyaWorkspaceShell.drawerSignOutKey,
+                        icon: AsodyaIcons.logout,
+                        label: 'Sign Out',
+                        tooltip: 'Sign Out',
+                        active: false,
+                        compact: false,
+                        iconColor: tokens.semantic.danger.accent,
+                        textColor: tokens.semantic.danger.accent,
+                        onTap: () {
+                          Navigator.of(context).maybePop();
+                          widget.onSignOut!();
+                        },
+                      )
+                    else if (widget.user == null && widget.onSignIn != null)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AsodyaSpacing.xs,
+                          vertical: AsodyaSpacing.xs,
+                        ),
+                        child: AsodyaButton(
+                          key: AsodyaWorkspaceShell.drawerSignInKey,
+                          label: 'Sign In',
+                          size: AsodyaButtonSize.medium,
+                          variant: AsodyaButtonVariant.primary,
+                          expand: true,
+                          onPressed: () {
+                            Navigator.of(context).maybePop();
+                            widget.onSignIn!();
+                          },
+                        ),
                       ),
                   ],
-                  if ((widget.activeLanguageCode != null &&
-                          widget.onSelectLanguage != null) ||
-                      (widget.showThemeToggle &&
-                          widget.onToggleTheme != null) ||
-                      widget.drawerPreferencesExtra != null) ...<Widget>[
+                  if (hasPreferences) ...<Widget>[
                     Padding(
                       padding: const EdgeInsets.symmetric(
                         vertical: AsodyaSpacing.sm,
@@ -759,6 +1085,14 @@ class _AsodyaWorkspaceShellState extends State<AsodyaWorkspaceShell> {
                           options: widget.languageOptions,
                           onSelected: widget.onSelectLanguage!,
                         ),
+                      ),
+                      const SizedBox(height: AsodyaSpacing.sm),
+                    ] else if (widget.languageSelector != null) ...<Widget>[
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AsodyaSpacing.xs,
+                        ),
+                        child: widget.languageSelector!,
                       ),
                       const SizedBox(height: AsodyaSpacing.sm),
                     ],
@@ -817,68 +1151,95 @@ class _AsodyaWorkspaceShellState extends State<AsodyaWorkspaceShell> {
   ) {
     final AsodyaColorTokens tokens = ext.colors;
     final TextTheme textTheme = Theme.of(context).textTheme;
-    final bool useAnnotationsBarMetrics =
-        widget.proportionalSidebar || widget.useEndDrawer || _hasTopBarSearch;
-    final double barHeight = useAnnotationsBarMetrics
-        ? (isDesktop ? 60.0 : 64.0)
-        : (isMobile
-            ? AsodyaSpacing.mobileHeaderHeight
-            : AsodyaSpacing.topBarHeight);
+    final double barHeight = isDesktop
+        ? AsodyaSpacing.workspaceDesktopTopBarHeight
+        : AsodyaSpacing.mobileHeaderHeight;
 
-    final Widget drawerToggleButton = _RailIconButton(
-      key: AsodyaWorkspaceShell.mobileDrawerButtonKey,
-      icon: AsodyaIcons.menu,
-      tooltip: 'Open workspace menu',
-      size: widget.useEndDrawer || useAnnotationsBarMetrics ? 44.0 : 34.0,
-      iconSize: widget.useEndDrawer || useAnnotationsBarMetrics ? 18.0 : 16.0,
-      onPressed: () {
-        if (widget.useEndDrawer) {
-          _scaffoldKey.currentState?.openEndDrawer();
-        } else {
-          _scaffoldKey.currentState?.openDrawer();
-        }
-      },
-    );
-
-    final Widget titleOrBrand = Row(
-      mainAxisSize: MainAxisSize.min,
-      children: <Widget>[
-        if (isMobile || (widget.useEndDrawer && !isDesktop)) ...<Widget>[
-          AsodyaLogo(widget.app, size: 22),
-          const SizedBox(width: AsodyaSpacing.sm),
-        ],
-        Flexible(
-          child: widget.leadingBreadcrumb ??
-              AsodyaTruncatedText(
-                widget.title ?? widget.app.displayName,
-                style: textTheme.titleMedium?.copyWith(
-                  color: tokens.inkPrimary,
-                  fontWeight: FontWeight.w600,
+    if (!isDesktop) {
+      // AS3.CHROME.MATRIX.01: Mobile (< 600px) & Tablet Option A (600..1023px)
+      // Top bar contains strictly 2 elements: Left [App Logo + App Name] and Right ONLY [Burger].
+      return Container(
+        key: AsodyaWorkspaceShell.topBarKey,
+        height: barHeight,
+        padding: EdgeInsets.symmetric(
+          horizontal: isMobile ? AsodyaSpacing.md : AsodyaSpacing.lg,
+        ),
+        decoration: BoxDecoration(
+          color: tokens.surfaceL1,
+          border: Border(bottom: BorderSide(color: tokens.border)),
+        ),
+        child: Row(
+          children: <Widget>[
+            Expanded(
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: InkWell(
+                  onTap: widget.onLogoTap ??
+                      () => widget.onNavigateRoute?.call(AsodyaUrls.homePath),
+                  borderRadius: AsodyaRadius.controlBorder,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AsodyaSpacing.xs,
+                      vertical: AsodyaSpacing.xs,
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        AsodyaLogo(widget.app, size: 24),
+                        const SizedBox(width: AsodyaSpacing.sm),
+                        Flexible(
+                          child: AsodyaTruncatedText(
+                            widget.app.displayName,
+                            style: textTheme.titleMedium?.copyWith(
+                              color: tokens.inkPrimary,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
               ),
+            ),
+            _RailIconButton(
+              key: AsodyaWorkspaceShell.mobileDrawerButtonKey,
+              icon: AsodyaIcons.menu,
+              tooltip: 'Open workspace menu',
+              size: 44.0,
+              iconSize: 18.0,
+              onPressed: () => _scaffoldKey.currentState?.openEndDrawer(),
+            ),
+          ],
         ),
-      ],
-    );
+      );
+    }
 
-    final bool showInlineSearch = _hasTopBarSearch && viewportWidth >= 680.0;
+    // AS3.CHROME.MATRIX.01 Desktop (>= 1024px) minimal workspace top bar:
+    // Left: page title/breadcrumb + optional search.
+    // Right: optional 1 primaryAction + topBarActions.
+    // STRICTLY ZERO: no Theme toggle, no Language selector, no Avatar, no Sign In, no Burger.
+    final Widget desktopTitle = widget.leadingBreadcrumb ??
+        AsodyaTruncatedText(
+          widget.title ?? widget.app.displayName,
+          style: textTheme.titleMedium?.copyWith(
+            color: tokens.inkPrimary,
+            fontWeight: FontWeight.w600,
+          ),
+        );
 
     return Container(
+      key: AsodyaWorkspaceShell.topBarKey,
       height: barHeight,
-      padding: EdgeInsets.symmetric(
-        horizontal: isMobile ? AsodyaSpacing.md : AsodyaSpacing.lg,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: AsodyaSpacing.lg),
       decoration: BoxDecoration(
         color: tokens.surfaceL1,
         border: Border(bottom: BorderSide(color: tokens.border)),
       ),
       child: Row(
         children: <Widget>[
-          if (!isDesktop && !widget.useEndDrawer) ...<Widget>[
-            drawerToggleButton,
-            const SizedBox(width: AsodyaSpacing.sm),
-          ],
-          if (showInlineSearch) ...<Widget>[
-            Flexible(flex: 0, child: titleOrBrand),
+          if (_hasTopBarSearch) ...<Widget>[
+            Flexible(flex: 0, child: desktopTitle),
             const SizedBox(width: AsodyaSpacing.lg),
             Expanded(
               child: Align(
@@ -897,68 +1258,17 @@ class _AsodyaWorkspaceShellState extends State<AsodyaWorkspaceShell> {
             ),
             const SizedBox(width: AsodyaSpacing.md),
           ] else
-            Expanded(child: titleOrBrand),
+            Expanded(child: desktopTitle),
           if (widget.topBarActions.isNotEmpty) ...<Widget>[
             ...widget.topBarActions,
-            const SizedBox(width: AsodyaSpacing.sm),
+            if (widget.primaryAction != null)
+              const SizedBox(width: AsodyaSpacing.sm),
           ],
-          if (widget.primaryAction != null && !isMobile) ...<Widget>[
+          if (widget.primaryAction != null)
             KeyedSubtree(
               key: AsodyaWorkspaceShell.primaryActionKey,
               child: widget.primaryAction!,
             ),
-            const SizedBox(width: AsodyaSpacing.sm),
-          ],
-          if (isDesktop &&
-              widget.activeLanguageCode != null &&
-              widget.onSelectLanguage != null) ...<Widget>[
-            AsodyaLanguageSelector(
-              activeLanguageCode: widget.activeLanguageCode!,
-              options: widget.languageOptions,
-              onSelected: widget.onSelectLanguage!,
-            ),
-            const SizedBox(width: AsodyaSpacing.sm),
-          ] else if (isDesktop && widget.languageSelector != null) ...<Widget>[
-            widget.languageSelector!,
-            const SizedBox(width: AsodyaSpacing.sm),
-          ],
-          if (isDesktop &&
-              widget.showThemeToggle &&
-              widget.onToggleTheme != null) ...<Widget>[
-            AsodyaThemeToggle(
-              key: AsodyaWorkspaceShell.themeToggleKey,
-              onPressed: widget.onToggleTheme!,
-            ),
-            const SizedBox(width: AsodyaSpacing.sm),
-          ],
-          if (widget.user != null)
-            AsodyaUserAvatar.fromProfile(
-              widget.user!,
-              app: widget.app,
-              accessLevelOverride: widget.effectiveAccessLevel,
-              size: isMobile ? 30 : 34,
-              apiBaseUrl: widget.apiBaseUrl,
-              avatarUrl: widget.avatarUrlOverride,
-              imageProviderOverride: widget.avatarImageProviderOverride,
-              showAdminLink: widget.canShowAdmin,
-              onOpenUri: widget.onOpenUri,
-              onProfileTap: widget.onProfileTap,
-              onSupportTap: widget.onSupportTap,
-              onAdminTap: widget.onAdminTap,
-              onToggleTheme: widget.onToggleTheme,
-              onSignOut: widget.onSignOut,
-            )
-          else if (widget.onSignIn != null)
-            AsodyaButton(
-              label: 'Sign In',
-              size: AsodyaButtonSize.small,
-              variant: AsodyaButtonVariant.primary,
-              onPressed: widget.onSignIn,
-            ),
-          if (!isDesktop && widget.useEndDrawer) ...<Widget>[
-            const SizedBox(width: AsodyaSpacing.sm),
-            drawerToggleButton,
-          ],
         ],
       ),
     );
@@ -1009,19 +1319,13 @@ class _AsodyaWorkspaceShellState extends State<AsodyaWorkspaceShell> {
             ? constraints.maxWidth
             : MediaQuery.sizeOf(context).width;
         final bool isDesktop = AsodyaSpacing.isDesktop(width);
-        final bool isTablet = AsodyaSpacing.isTablet(width);
         final bool isMobile = AsodyaSpacing.isMobile(width);
         final List<AsodyaWorkspaceNavItem> bottomItems = _mobileBottomItems;
 
         return Scaffold(
           key: _scaffoldKey,
           backgroundColor: tokens.canvas,
-          drawer: (!isDesktop && !widget.useEndDrawer)
-              ? _buildDrawer(context, ext)
-              : null,
-          endDrawer: (!isDesktop && widget.useEndDrawer)
-              ? _buildDrawer(context, ext)
-              : null,
+          endDrawer: !isDesktop ? _buildDrawer(context, ext, width) : null,
           bottomNavigationBar: isMobile &&
                   widget.showMobileBottomBar &&
                   bottomItems.length >= 2
@@ -1040,16 +1344,6 @@ class _AsodyaWorkspaceShellState extends State<AsodyaWorkspaceShell> {
                     allowCollapseToggle: true,
                     closeDrawerOnTap: false,
                     containerKey: AsodyaWorkspaceShell.sidebarKey,
-                  )
-                else if (isTablet)
-                  _buildSidebar(
-                    context: context,
-                    ext: ext,
-                    viewportWidth: width,
-                    compact: true,
-                    allowCollapseToggle: false,
-                    closeDrawerOnTap: false,
-                    containerKey: AsodyaWorkspaceShell.tabletRailKey,
                   ),
                 Expanded(
                   child: Column(
@@ -1096,6 +1390,8 @@ class _WorkspaceNavRow extends StatefulWidget {
     required this.compact,
     required this.onTap,
     this.badgeLabel,
+    this.iconColor,
+    this.textColor,
   });
 
   final AsodyaIconData icon;
@@ -1105,6 +1401,8 @@ class _WorkspaceNavRow extends StatefulWidget {
   final bool active;
   final bool compact;
   final VoidCallback onTap;
+  final Color? iconColor;
+  final Color? textColor;
 
   @override
   State<_WorkspaceNavRow> createState() => _WorkspaceNavRowState();
@@ -1147,16 +1445,18 @@ class _WorkspaceNavRowState extends State<_WorkspaceNavRow> {
                 AsodyaIcon(
                   widget.icon,
                   size: 18,
-                  color: widget.active ? tokens.brandPurple : tokens.inkMuted,
+                  color: widget.iconColor ??
+                      (widget.active ? tokens.brandPurple : tokens.inkMuted),
                 ),
                 const SizedBox(width: AsodyaSpacing.md),
                 Expanded(
                   child: AsodyaTruncatedText(
                     widget.label,
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          color: widget.active || _hovered
-                              ? tokens.inkPrimary
-                              : tokens.inkMuted,
+                          color: widget.textColor ??
+                              (widget.active || _hovered
+                                  ? tokens.inkPrimary
+                                  : tokens.inkMuted),
                           fontWeight:
                               widget.active ? FontWeight.w600 : FontWeight.w500,
                         ),

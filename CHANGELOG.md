@@ -1,3 +1,13 @@
+## [0.6.0] - 2026-12-27
+
+### Features
+
+- *(chrome)* Enforce `AS3.CHROME.MATRIX.01` across `AsodyaSpacing`, `AsodyaPublicShell`, `AsodyaPortalAuthGate`, and `AsodyaWorkspaceShell` (2-element `56px` mobile and tablet top bar with `288px`/`300px` right `endDrawer`, `64px` desktop public top bar, and `56px` minimal desktop workspace top bar with inline expandable bottom-left sidebar profile, theme, language, and sign-out controls)
+
+### Security
+
+- *(hygiene)* Replace LAN host literals, internal paths, and internal documentation references across tests, `scripts/logo_studio`, `logos.json`, and `README.md`
+
 ## [0.5.0] - 2026-12-27
 
 ### Features
