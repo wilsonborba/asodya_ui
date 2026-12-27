@@ -1,3 +1,10 @@
+## [0.4.0] - 2026-12-27
+
+### Features
+
+- *(logos)* Replace the 7 sub-app logos (`tasks`, `annotations`, `certifications`, `cortex`, `parallax`, `reports`, `oryzelo`) with deterministic `L1` Extruded Asodya Cube Mark pure-vector SVGs and `48`/`128`/`512` px PNG exports via `scripts/generate_subapp_logos.py`
+- *(logos)* Add the 36-glyph global uniqueness registry (`lib/presentation/assets/logos/logo_registry.json`), archive all 28 generated logo assets to FSM album `asodya-ui-logos`, and set `AsodyaAppId.hasEmbeddedSvgText` to `false` while preserving `asodya_logo.png` for `asodya`, `profile`, `supports`, and `admin`
+
 ## [0.3.0] - 2026-12-27
 
 ### Features

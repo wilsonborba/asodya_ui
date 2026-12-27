@@ -1,6 +1,6 @@
 name: asodya_ui
 description: Shared v3 UI/UX design system, tokens, icons, logos, shells, onboarding, and 3D assets for Asodya Flutter applications.
-version: 0.3.0
+version: 0.4.0
 publish_to: none
 
 environment:
