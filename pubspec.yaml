@@ -1,6 +1,6 @@
 name: asodya_ui
 description: Shared v3 UI/UX design system, tokens, icons, logos, shells, onboarding, and 3D assets for Asodya Flutter applications.
-version: 0.6.0
+version: 0.6.1
 publish_to: none
 
 environment:
@@ -22,3 +22,23 @@ flutter:
   assets:
     - lib/presentation/assets/logos/
     - lib/presentation/assets/cyber_3d/
+    - lib/presentation/assets/fonts/UbuntuSans-LICENCE.txt
+    - lib/presentation/assets/fonts/IBMPlexSansThai-LICENSE.txt
+  fonts:
+    - family: Ubuntu Sans
+      fonts:
+        - asset: lib/presentation/assets/fonts/UbuntuSans-Variable.ttf
+        - asset: lib/presentation/assets/fonts/UbuntuSans-Italic-Variable.ttf
+          style: italic
+    - family: Ubuntu Sans Mono
+      fonts:
+        - asset: lib/presentation/assets/fonts/UbuntuSansMono-Variable.ttf
+    - family: IBM Plex Sans Thai
+      fonts:
+        - asset: lib/presentation/assets/fonts/IBMPlexSansThai-Regular.ttf
+        - asset: lib/presentation/assets/fonts/IBMPlexSansThai-Medium.ttf
+          weight: 500
+        - asset: lib/presentation/assets/fonts/IBMPlexSansThai-SemiBold.ttf
+          weight: 600
+        - asset: lib/presentation/assets/fonts/IBMPlexSansThai-Bold.ttf
+          weight: 700

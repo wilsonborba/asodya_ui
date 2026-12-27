@@ -2,21 +2,26 @@ import 'package:flutter/material.dart';
 
 /// Canonical Asodya v3 typography tokens.
 ///
-/// Primary UI uses `Ubuntu Sans` with `IBM Plex Sans Thai` fallback for Thai
-/// script, and `Ubuntu Sans Mono` for code, identifiers, keys, and timestamps.
+/// Primary UI uses bundled `Ubuntu Sans` with `IBM Plex Sans Thai` fallback for
+/// Thai script, and `Ubuntu Sans Mono` for code, identifiers, keys, and
+/// timestamps. Package-qualified family names ensure every app depending on
+/// `asodya_ui` resolves the bundled font assets automatically.
 abstract final class AsodyaTypography {
-  static const String uiFontFamily = 'Ubuntu Sans';
-  static const String thaiFontFamily = 'IBM Plex Sans Thai';
-  static const String monoFontFamily = 'Ubuntu Sans Mono';
+  static const String fontPackage = 'asodya_ui';
+  static const String uiFontFamily = 'packages/asodya_ui/Ubuntu Sans';
+  static const String thaiFontFamily = 'packages/asodya_ui/IBM Plex Sans Thai';
+  static const String monoFontFamily = 'packages/asodya_ui/Ubuntu Sans Mono';
 
   static const List<String> uiFontFallback = <String>[
     thaiFontFamily,
-    'Inter',
+    'Ubuntu Sans',
+    'IBM Plex Sans Thai',
     'sans-serif',
   ];
 
   static const List<String> monoFontFallback = <String>[
     thaiFontFamily,
+    'Ubuntu Sans Mono',
     'monospace',
   ];
 

@@ -120,28 +120,36 @@ void main() {
   group('AsodyaTypography and AsodyaSpacing', () {
     test('typography uses Ubuntu Sans, IBM Plex Sans Thai, Ubuntu Sans Mono',
         () {
-      expect(AsodyaTypography.uiFontFamily, 'Ubuntu Sans');
-      expect(AsodyaTypography.thaiFontFamily, 'IBM Plex Sans Thai');
-      expect(AsodyaTypography.monoFontFamily, 'Ubuntu Sans Mono');
+      expect(AsodyaTypography.uiFontFamily, 'packages/asodya_ui/Ubuntu Sans');
+      expect(
+        AsodyaTypography.thaiFontFamily,
+        'packages/asodya_ui/IBM Plex Sans Thai',
+      );
+      expect(
+        AsodyaTypography.monoFontFamily,
+        'packages/asodya_ui/Ubuntu Sans Mono',
+      );
       expect(
         AsodyaTypography.uiFontFallback,
-        contains('IBM Plex Sans Thai'),
+        contains('packages/asodya_ui/IBM Plex Sans Thai'),
       );
 
       final TextTheme theme = AsodyaTypography.textTheme(
         primaryInk: AsodyaColors.darkInkPrimary,
         mutedInk: AsodyaColors.darkInkMuted,
       );
-      expect(theme.bodyMedium?.fontFamily, 'Ubuntu Sans');
+      expect(theme.bodyMedium?.fontFamily, 'packages/asodya_ui/Ubuntu Sans');
       expect(
-          theme.bodyMedium?.fontFamilyFallback, contains('IBM Plex Sans Thai'));
+        theme.bodyMedium?.fontFamilyFallback,
+        contains('packages/asodya_ui/IBM Plex Sans Thai'),
+      );
 
       final TextStyle mono = AsodyaTypography.monoStyle();
-      expect(mono.fontFamily, 'Ubuntu Sans Mono');
+      expect(mono.fontFamily, 'packages/asodya_ui/Ubuntu Sans Mono');
       expect(mono.fontFeatures, contains(const FontFeature.tabularFigures()));
 
       final TextStyle thai = AsodyaTypography.thaiStyle();
-      expect(thai.fontFamily, 'IBM Plex Sans Thai');
+      expect(thai.fontFamily, 'packages/asodya_ui/IBM Plex Sans Thai');
     });
 
     test('spacing exposes responsive breakpoints and 560px proportion guards',
