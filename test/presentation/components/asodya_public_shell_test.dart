@@ -82,8 +82,10 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        // R02: top bar stays uncluttered by default (theme toggle defaults off).
-        expect(find.byKey(AsodyaPublicShell.themeToggleKey), findsNothing);
+        // AS3.CHROME.CONTROLS.01: desktop top bar displays separate theme toggle by default when onToggleTheme is set.
+        expect(find.byKey(AsodyaPublicShell.themeToggleKey), findsOneWidget);
+        await tester.tap(find.byKey(AsodyaPublicShell.themeToggleKey));
+        expect(themeToggled, isTrue);
 
         // Brand lockup shows clean sub-app name without "Asodya " prefix and no Home tab.
         expect(find.text('Asodya Tasks'), findsNothing);
@@ -171,7 +173,7 @@ void main() {
           findsOneWidget,
         );
 
-        // Opting into top-bar theme toggle on logged-out desktop works.
+        // Opting out of top-bar theme toggle hides it cleanly.
         await tester.pumpWidget(
           MaterialApp(
             theme: AsodyaTheme.dark(),
@@ -179,7 +181,7 @@ void main() {
               app: AsodyaAppId.tasks,
               version: '0.4.0',
               deployedAt: deployedAt,
-              showThemeToggleInTopBar: true,
+              showThemeToggleInTopBar: false,
               onSignIn: () {},
               onToggleTheme: () => themeToggled = true,
               body: const Text('Tasks overview body'),
@@ -187,8 +189,7 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
-        await tester.tap(find.byKey(AsodyaPublicShell.themeToggleKey));
-        expect(themeToggled, isTrue);
+        expect(find.byKey(AsodyaPublicShell.themeToggleKey), findsNothing);
       },
     );
 
@@ -228,8 +229,8 @@ void main() {
           findsNothing,
         );
         expect(find.byKey(AsodyaPublicShell.signInButtonKey), findsNothing);
-        // R02: suppresses standalone theme toggle when authenticated avatar menu owns it.
-        expect(find.byKey(AsodyaPublicShell.themeToggleKey), findsNothing);
+        // AS3.CHROME.CONTROLS.01: separate top-bar theme toggle stays visible alongside AsodyaUserAvatar.
+        expect(find.byKey(AsodyaPublicShell.themeToggleKey), findsOneWidget);
         expect(find.byType(AsodyaUserAvatar), findsOneWidget);
       },
     );
