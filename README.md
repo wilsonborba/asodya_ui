@@ -10,6 +10,14 @@ Shared Flutter UI/UX design system package for Asodya applications (Web, Android
 - `lib/presentation/`: Reusable components, responsive public and workspace shells (`AsodyaWorkspaceShell`, `AsodyaWorkspaceHeader`, `AsodyaWorkspaceSearchField`, `AsodyaMetricStrip`, `AsodyaFilterBar`, `AsodyaWorkspaceCard`, `AsodyaSidebarStatusCard`, `AsodyaPaginationBar`), native onboarding, compiled Adobe Spectrum 2 icons, and assets (`lib/presentation/assets/`).
 - `scripts/`: Standalone DDD `Logo Studio` server (`bash scripts/start_logo_studio.sh`) exporting deterministic `logos.sql`, `logos.json`, SVG, and PNG icons.
 
+## Canonical Laws and Cardless Primitives (`AS3.LAWS.v1`)
+
+`asodya_ui` enforces `AS3.LAWS.v1` (Hippocampus `9a9a1a81e255429dbc57e910fdeb4ccf`):
+
+- **Open Canvas First (`UXG.01`, `UXG.02`, `UXA.02`)**: Use `AsodyaCanvasSection` to group settings, forms, and open-canvas sections directly on the L0 canvas with optional `1px` top dividers, semantic headers, and a `640px` readable lead measure.
+- **Hairline Lists (`UXL.02`, `UXG.01`)**: Use `AsodyaHairlineRow` for calm `1px` hairline-divided rows (`minHeight >= 52px`) instead of stacking bordered cards.
+- **Accent-Stripe Scarcity (`UXL.03`)**: `accentEdge` on `AsodyaCard`, `AsodyaMetricTile`, and `AsodyaWorkspaceCard` defaults to `null`. Reserve colored `0px`-corner stripes strictly for active navigation or selection (`AsodyaHairlineRow(selected: true)`), or critical warning or danger alerts. Never add decorative stripes to static cards, step counters, or unchecked consent tiles.
+
 ## Annotations Dashboard Pattern
 
 `asodya_ui` provides the internal workspace pattern extracted from `annotations` web (`MyNotesPage`):

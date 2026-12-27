@@ -12,6 +12,11 @@ import '../icons/asodya_icon_data.dart';
 /// shift (`surfaceL1` -> `surfaceL2`), optional `0px`-corner accent edge,
 /// leading icon container, status badge, muted preview body, metadata chips,
 /// trailing quick action slot, and optional progressive-disclosure details.
+///
+/// Follows `AS3.LAWS.v1` (`9a9a1a81e255429dbc57e910fdeb4ccf`, `UXL.03`):
+/// [accentEdge] defaults to `null` and must be reserved strictly for active
+/// navigation or selection, or critical warning or danger alerts. For simple
+/// list items, prefer cardless [AsodyaHairlineRow] to avoid card soup.
 class AsodyaWorkspaceCard extends StatefulWidget {
   const AsodyaWorkspaceCard({
     super.key,
@@ -42,6 +47,11 @@ class AsodyaWorkspaceCard extends StatefulWidget {
   final List<Widget> metadata;
   final Widget? trailing;
   final Widget? details;
+  /// Optional colored accent stripe edge.
+  ///
+  /// Defaults to `null`. Per `AS3.LAWS.v1` (`9a9a1a81e255429dbc57e910fdeb4ccf`,
+  /// `UXL.03`), reserve this strictly for active navigation or selection, or
+  /// critical warning or danger alerts. Never apply it to decorative cards.
   final AsodyaAccentEdge? accentEdge;
   final Color? accentColor;
   final bool selected;
