@@ -6,6 +6,19 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
+class _FailingKeyValueStore implements AsodyaKeyValueStore {
+  @override
+  Future<String?> read(String key) async => null;
+
+  @override
+  Future<void> write(String key, String value) async {
+    throw StateError('disk full');
+  }
+
+  @override
+  Future<void> remove(String key) async {}
+}
+
 void main() {
   group('AsodyaNativeOnboarding', () {
     testWidgets(
@@ -85,10 +98,11 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        // Step 1 shows clean app name without "Asodya " prefix.
+        // Step 1 shows clean app name without "Asodya " prefix and no decorative stripe.
         expect(find.text('Tasks'), findsOneWidget);
         expect(find.text('Asodya Tasks'), findsNothing);
         expect(find.text('Welcome to Tasks'), findsOneWidget);
+        expect(find.byKey(AsodyaBadge.accentStripeKey), findsNothing);
         expect(
           find.byKey(AsodyaNativeOnboarding.skipButtonKey),
           findsOneWidget,
@@ -106,9 +120,23 @@ void main() {
         await tester.tap(find.byKey(AsodyaNativeOnboarding.nextButtonKey));
         await tester.pumpAndSettle();
 
-        // On Legal Consent Gate: Skip is hidden and Continue is disabled.
+        // On Legal Consent Gate: Skip is hidden, Continue is disabled, and zero decorative card stripes exist.
         expect(find.byKey(AsodyaNativeOnboarding.legalStepKey), findsOneWidget);
         expect(find.byKey(AsodyaNativeOnboarding.skipButtonKey), findsNothing);
+        expect(find.byKey(AsodyaCard.accentStripeKey), findsNothing);
+
+        final List<AnimatedContainer> initialTiles = tester
+            .widgetList<AnimatedContainer>(find.byKey(AsodyaCard.surfaceKey))
+            .toList();
+        expect(initialTiles.length, 2);
+        for (final AnimatedContainer tile in initialTiles) {
+          final BoxDecoration box = tile.decoration! as BoxDecoration;
+          expect(box.color, AsodyaColors.darkTokens.surfaceL1);
+          expect(
+            (box.border! as Border).top.color,
+            AsodyaColors.darkTokens.border,
+          );
+        }
 
         AsodyaButton continueButton() => tester.widget<AsodyaButton>(
               find.byKey(AsodyaNativeOnboarding.continueButtonKey),
@@ -126,10 +154,27 @@ void main() {
           ],
         );
 
-        // Checking only Privacy Policy keeps Continue disabled.
+        // Checking only Privacy Policy keeps Continue disabled and transitions border without adding a stripe.
         await tester.tap(find.byKey(AsodyaNativeOnboarding.privacyCheckboxKey));
         await tester.pumpAndSettle();
         expect(continueButton().onPressed, isNull);
+        expect(find.byKey(AsodyaCard.accentStripeKey), findsNothing);
+
+        final List<AnimatedContainer> afterPrivacyTiles = tester
+            .widgetList<AnimatedContainer>(find.byKey(AsodyaCard.surfaceKey))
+            .toList();
+        final BoxDecoration checkedBox =
+            afterPrivacyTiles.first.decoration! as BoxDecoration;
+        final BoxDecoration uncheckedBox =
+            afterPrivacyTiles.last.decoration! as BoxDecoration;
+        expect(
+          (checkedBox.border! as Border).top.color,
+          AsodyaColors.darkTokens.brandGreen.withValues(alpha: 0.45),
+        );
+        expect(
+          (uncheckedBox.border! as Border).top.color,
+          AsodyaColors.darkTokens.border,
+        );
 
         // Checking Terms of Service too enables Continue.
         await tester.tap(find.byKey(AsodyaNativeOnboarding.termsCheckboxKey));
@@ -209,6 +254,45 @@ void main() {
           find.byKey(AsodyaNativeOnboarding.skipButtonKey),
           findsOneWidget,
         );
+      },
+    );
+
+    testWidgets(
+      'retains danger accent stripe strictly on actual legal consent save errors',
+      (WidgetTester tester) async {
+        final LegalConsentService failingService = LegalConsentService(
+          adapter: LegalConsentAdapter(store: _FailingKeyValueStore()),
+        );
+
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AsodyaTheme.dark(),
+            home: AsodyaNativeOnboarding(
+              app: AsodyaAppId.tasks,
+              legalConsentService: failingService,
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.byKey(AsodyaNativeOnboarding.skipButtonKey));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(AsodyaNativeOnboarding.privacyCheckboxKey));
+        await tester.tap(find.byKey(AsodyaNativeOnboarding.termsCheckboxKey));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(AsodyaNativeOnboarding.continueButtonKey));
+        await tester.pumpAndSettle();
+
+        expect(
+          find.text('Could not save your legal consent locally. Try again.'),
+          findsOneWidget,
+        );
+        expect(find.byKey(AsodyaBadge.accentStripeKey), findsOneWidget);
+        final AsodyaBadge errorBadge = tester.widget<AsodyaBadge>(
+          find.byType(AsodyaBadge),
+        );
+        expect(errorBadge.tone, AsodyaBadgeTone.danger);
+        expect(errorBadge.accentEdge, AsodyaAccentEdge.left);
       },
     );
   });
