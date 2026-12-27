@@ -1,0 +1,372 @@
+{
+  "standard": "AS3.LOGO.DETERMINISTIC.v2",
+  "fsm_album": "asodya-ui-logos",
+  "parent_portals_main_logo": "asodya_logo.png",
+  "parent_portals": [
+    "asodya",
+    "profile",
+    "supports",
+    "admin"
+  ],
+  "total_glyphs": 36,
+  "assigned_count": 7,
+  "available_count": 29,
+  "assigned_apps": [
+    {
+      "slug": "tasks",
+      "glyph_id": "check_mark",
+      "accent_primary": "#7C3AED",
+      "accent_secondary": "#22FF88",
+      "svg": "tasks.svg",
+      "pngs": [
+        "tasks_48.png",
+        "tasks_128.png",
+        "tasks_512.png"
+      ],
+      "files": {
+        "tasks.svg": {
+          "sha256": "ce0e9b2581330b2b53a18e278f529c133286e613f8cf5d05027abac0daf2afd7",
+          "size_bytes": 612,
+          "fsm_key": "5bee3c2b28294333abcad51893cdfcb0"
+        },
+        "tasks_48.png": {
+          "sha256": "569f34eaa90c0eae2f256d88710f9d52615baf00653941860ea568207c4d30f6",
+          "size_bytes": 1041,
+          "fsm_key": "095961b274f3414cbc9f79032c2feeae"
+        },
+        "tasks_128.png": {
+          "sha256": "48e4bdf490e12e1afca19f9dfd809330907d7e6796aa5968a7a6e8a6e04857e8",
+          "size_bytes": 2029,
+          "fsm_key": "e61df6f4047d4856a57e5784b42caef8"
+        },
+        "tasks_512.png": {
+          "sha256": "04aaa3ab7a8bd52262b298ee816c1d411154a5303aba4d2699d58dfeccedbced",
+          "size_bytes": 9049,
+          "fsm_key": "c7d23e99801243398b68bf8802c6b13b"
+        }
+      }
+    },
+    {
+      "slug": "annotations",
+      "glyph_id": "folded_page",
+      "accent_primary": "#22D3EE",
+      "accent_secondary": "#7C3AED",
+      "svg": "annotations.svg",
+      "pngs": [
+        "annotations_48.png",
+        "annotations_128.png",
+        "annotations_512.png"
+      ],
+      "files": {
+        "annotations.svg": {
+          "sha256": "628c8ecbb169280f231822d4aa8a7f74f86765270478afd4f63fc294a2d3463a",
+          "size_bytes": 922,
+          "fsm_key": "77c9d0c395f9499fb11dc5419d91824c"
+        },
+        "annotations_48.png": {
+          "sha256": "4ccfcca5927c0ac4b468bb137c3a47691739584fe6e710ffdda7d32a52829584",
+          "size_bytes": 876,
+          "fsm_key": "0ea999af237a4696a01dfd1d84c406d9"
+        },
+        "annotations_128.png": {
+          "sha256": "cf1972ba26f8fcbce4d1e09a4f2059ee85206e261b79613dabcf42458815e4f9",
+          "size_bytes": 1482,
+          "fsm_key": "b0d9fbdfb923451fa109f0ae87b6836b"
+        },
+        "annotations_512.png": {
+          "sha256": "d5541c402aadb4bda7d1b0aa14edd5dc5e1d5a1b13dd0bd0e9a14efe01b01c41",
+          "size_bytes": 5886,
+          "fsm_key": "158508f34cfc488181d94f4919f3139b"
+        }
+      }
+    },
+    {
+      "slug": "certifications",
+      "glyph_id": "star_seal",
+      "accent_primary": "#22FF88",
+      "accent_secondary": "#7C3AED",
+      "svg": "certifications.svg",
+      "pngs": [
+        "certifications_48.png",
+        "certifications_128.png",
+        "certifications_512.png"
+      ],
+      "files": {
+        "certifications.svg": {
+          "sha256": "84e4970a94d43c9029c52f88b3c75903be8fd74dc4f586064f606bc69374463a",
+          "size_bytes": 605,
+          "fsm_key": "2e972a3f413048e9a746eb5ddd3aa3fd"
+        },
+        "certifications_48.png": {
+          "sha256": "66b0d5e31215eba8d050fba5375b556cb2d39ed97305349a0ae30cc860bb916c",
+          "size_bytes": 1018,
+          "fsm_key": "fce74a61a0c3497dbc335cc9e3118a8d"
+        },
+        "certifications_128.png": {
+          "sha256": "0f53bdf11b8c7f62182682fa0b6e5ce1a26a5da9769a5192c3f13cec7b8cdb8f",
+          "size_bytes": 2235,
+          "fsm_key": "dc2045015ad041329ada3cea31fddb1d"
+        },
+        "certifications_512.png": {
+          "sha256": "7f4d828c9e5fe56ea3e5a876aedf8a7cec1fbcd164a42bf3386f98745b4f9ee4",
+          "size_bytes": 8124,
+          "fsm_key": "c4ad6190ec0e456c97de42d8e09cae0c"
+        }
+      }
+    },
+    {
+      "slug": "cortex",
+      "glyph_id": "neural_hub",
+      "accent_primary": "#7C3AED",
+      "accent_secondary": "#22D3EE",
+      "svg": "cortex.svg",
+      "pngs": [
+        "cortex_48.png",
+        "cortex_128.png",
+        "cortex_512.png"
+      ],
+      "files": {
+        "cortex.svg": {
+          "sha256": "255dcd6904e845062b3b9ce511021a2090f275a329e8be1001a5f217a41a87d1",
+          "size_bytes": 982,
+          "fsm_key": "0c13b7e4ef3942f4adaed97310713b84"
+        },
+        "cortex_48.png": {
+          "sha256": "1c7e8557dcdc224a5ecc75fab6e8c516b18e3d806614009a1541757ba7844a7f",
+          "size_bytes": 1115,
+          "fsm_key": "406122335584470eb2342e3873269be4"
+        },
+        "cortex_128.png": {
+          "sha256": "0cf722b97b94e157b3c536077c4e3e3a94a1171a006a8052479b4bad66004f3c",
+          "size_bytes": 1974,
+          "fsm_key": "59537babda8a44a996597ad535d18a2b"
+        },
+        "cortex_512.png": {
+          "sha256": "d77b58b80affc421e4817acab7390f73cc13df0221071dfbfa308169d83526fc",
+          "size_bytes": 8792,
+          "fsm_key": "d1a0f298c9e046ca8436cf2ceedc13eb"
+        }
+      }
+    },
+    {
+      "slug": "parallax",
+      "glyph_id": "dual_portal",
+      "accent_primary": "#22D3EE",
+      "accent_secondary": "#22FF88",
+      "svg": "parallax.svg",
+      "pngs": [
+        "parallax_48.png",
+        "parallax_128.png",
+        "parallax_512.png"
+      ],
+      "files": {
+        "parallax.svg": {
+          "sha256": "c5b5e6247b7738c66fc5ff3dee06f1bf9bf2a5677d5e3c1309c16cbc4ea9f88b",
+          "size_bytes": 651,
+          "fsm_key": "551f50c86a394193960e4e943f92a6bc"
+        },
+        "parallax_48.png": {
+          "sha256": "1de77af65be7dc7673b7559b6e87e58755370ef6a448aa19cff535007897d1d9",
+          "size_bytes": 765,
+          "fsm_key": "433787700e434d26af860af26793c4e4"
+        },
+        "parallax_128.png": {
+          "sha256": "757556a006afb3e3729a99cc32eb58588774f066f3a53986bb37d14487de93ea",
+          "size_bytes": 1470,
+          "fsm_key": "add6cce41ec841a08e65c1de35136f83"
+        },
+        "parallax_512.png": {
+          "sha256": "77a666219387eb5d4fe044af5b4ee5abd60cffbc7ae61c3de5b7a4c6ba8e963a",
+          "size_bytes": 5483,
+          "fsm_key": "34b4d0f6e0e04e4fa3034f465383729a"
+        }
+      }
+    },
+    {
+      "slug": "reports",
+      "glyph_id": "bar_signal",
+      "accent_primary": "#22FF88",
+      "accent_secondary": "#22D3EE",
+      "svg": "reports.svg",
+      "pngs": [
+        "reports_48.png",
+        "reports_128.png",
+        "reports_512.png"
+      ],
+      "files": {
+        "reports.svg": {
+          "sha256": "9e5f886fdafea73461a0af7bc3cf6cc28f5e17231040d095eaf953bfc620e5ff",
+          "size_bytes": 694,
+          "fsm_key": "0a186f9f96324ef8929d1eb21ad45a03"
+        },
+        "reports_48.png": {
+          "sha256": "79e47daccecc8f23f9c71976480f0efeed075fdb870b67003c73519c3165c48d",
+          "size_bytes": 735,
+          "fsm_key": "0cc0535baaa4447c9798ae8c439c48fd"
+        },
+        "reports_128.png": {
+          "sha256": "b327dda96159179fd7616ee216fd200feb819fb49cfe6ad65ea2d30b3d219e69",
+          "size_bytes": 1038,
+          "fsm_key": "959f9296c9d04c519e2e93fdd02d56d9"
+        },
+        "reports_512.png": {
+          "sha256": "a64c73b09d1c81b8a1166542868e07d58003198bf82a670a8221d3877ef3a882",
+          "size_bytes": 4590,
+          "fsm_key": "bc20a27cb1b044febf49e63be35fe49a"
+        }
+      }
+    },
+    {
+      "slug": "oryzelo",
+      "glyph_id": "elo_diamond",
+      "accent_primary": "#7C3AED",
+      "accent_secondary": "#22FF88",
+      "svg": "oryzelo.svg",
+      "pngs": [
+        "oryzelo_48.png",
+        "oryzelo_128.png",
+        "oryzelo_512.png"
+      ],
+      "files": {
+        "oryzelo.svg": {
+          "sha256": "b53a7871274eed38e81c3ac69ce87dcea5a9b4662898bb896b68ca4c0bf04361",
+          "size_bytes": 624,
+          "fsm_key": "5b22d614bc1e4cf786e5a6d0622f3b63"
+        },
+        "oryzelo_48.png": {
+          "sha256": "a00db9c64df901d8d9da40ebe51038babee04988d17402b7ff5734e624a1746f",
+          "size_bytes": 1477,
+          "fsm_key": "c37dc03ddf354be2bc0e1b741f5f1f66"
+        },
+        "oryzelo_128.png": {
+          "sha256": "7e035103851ddec160b2523f31d01dd5a0e8706fbf37afb084a9a087ba742684",
+          "size_bytes": 3544,
+          "fsm_key": "16ba4e85933b4111b8dc740ac8f7f4da"
+        },
+        "oryzelo_512.png": {
+          "sha256": "9a042b4804e817dc067196d03e4f3295d101f8e00af3c2618849e56bfcb0579d",
+          "size_bytes": 15369,
+          "fsm_key": "f76f2e5e5eba48048a12a0e92a04c6ae"
+        }
+      }
+    }
+  ],
+  "available_glyphs": [
+    {
+      "glyph_id": "terminal_prompt",
+      "description": "Crisp chevron plus horizontal cursor bar"
+    },
+    {
+      "glyph_id": "calendar_grid",
+      "description": "Minimal calendar frame with header bar and two date dots"
+    },
+    {
+      "glyph_id": "clock_dial",
+      "description": "Clean circle with 90-degree hands"
+    },
+    {
+      "glyph_id": "shield_guard",
+      "description": "Bold pentagonal security shield"
+    },
+    {
+      "glyph_id": "key_vault",
+      "description": "Geometric key ring and notched blade"
+    },
+    {
+      "glyph_id": "lock_body",
+      "description": "Solid padlock body with thick shackle arc"
+    },
+    {
+      "glyph_id": "database_stack",
+      "description": "Three stacked horizontal cylindrical discs"
+    },
+    {
+      "glyph_id": "cloud_sync",
+      "description": "Minimal geometric cloud silhouette"
+    },
+    {
+      "glyph_id": "message_bubble",
+      "description": "Clean sharp-tail chat speech frame"
+    },
+    {
+      "glyph_id": "mail_envelope",
+      "description": "Bold rectangle with crisp V flap"
+    },
+    {
+      "glyph_id": "bell_alert",
+      "description": "Minimal notification bell silhouette"
+    },
+    {
+      "glyph_id": "compass_nav",
+      "description": "Outer ring with diagonal needle diamond"
+    },
+    {
+      "glyph_id": "camera_lens",
+      "description": "Rounded body with bold circular aperture"
+    },
+    {
+      "glyph_id": "play_triangle",
+      "description": "Bold geometric right-pointing play triangle"
+    },
+    {
+      "glyph_id": "waveform_bars",
+      "description": "Five symmetrical vertical audio frequency bars"
+    },
+    {
+      "glyph_id": "code_brackets",
+      "description": "Paired angular brackets"
+    },
+    {
+      "glyph_id": "git_branch",
+      "description": "Trunk line splitting to an offset branch node"
+    },
+    {
+      "glyph_id": "cube_layers",
+      "description": "Stacked twin isometric layers"
+    },
+    {
+      "glyph_id": "bolt_flash",
+      "description": "Crisp angular lightning bolt"
+    },
+    {
+      "glyph_id": "wallet_card",
+      "description": "Minimal card rectangle with chip notch"
+    },
+    {
+      "glyph_id": "cart_bag",
+      "description": "Geometric shopping tote with arched handle"
+    },
+    {
+      "glyph_id": "book_open",
+      "description": "Symmetrical open two-page book spread"
+    },
+    {
+      "glyph_id": "flask_lab",
+      "description": "Geometric conical laboratory flask"
+    },
+    {
+      "glyph_id": "pulse_health",
+      "description": "Clean horizontal ECG heartbeat spike"
+    },
+    {
+      "glyph_id": "globe_grid",
+      "description": "Circle with meridian arc and equator line"
+    },
+    {
+      "glyph_id": "search_glass",
+      "description": "Bold magnifying circle with 45-degree handle"
+    },
+    {
+      "glyph_id": "sliders_tune",
+      "description": "Two horizontal tracks with opposing circular knobs"
+    },
+    {
+      "glyph_id": "cube_box",
+      "description": "Isometric package crate with center seam"
+    },
+    {
+      "glyph_id": "rocket_launch",
+      "description": "Minimal upward geometric rocket silhouette"
+    }
+  ]
+}

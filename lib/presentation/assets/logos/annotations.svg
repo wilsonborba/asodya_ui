@@ -1,1 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><defs><clipPath id="cp"><rect x="8" y="8" width="240" height="240" rx="56" ry="56"/></clipPath></defs><g clip-path="url(#cp)"><rect x="0" y="0" width="256" height="256" fill="#1B1F2C"/><rect x="26" y="26" width="204" height="204" rx="40" fill="none" stroke="#8C52FF" stroke-width="14"/><g transform="translate(128 128) scale(1.20)"><text x="0" y="24" text-anchor="middle" fill="#FFFFFF" font-family="'Noto Sans Thai', 'Noto Looped Thai', 'Loma', 'Ubuntu', 'Inter', system-ui, sans-serif" font-size="84" font-weight="800" letter-spacing="0">คำ</text><rect x="-61.0" y="37" width="122" height="14" rx="3" fill="#65E800"/></g></g></svg>
+<svg width="64" height="64" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+  <polygon points="4,14 13,5 13,51 4,60" fill="#7C3AED"/>
+  <polygon points="4,60 13,51 59,51 50,60" fill="#22D3EE"/>
+  <rect x="13" y="5" width="46" height="46" fill="#171920"/>
+  <polyline points="13,5 13,51 59,51" fill="none" stroke="#FFFFFF" stroke-width="1.8"/>
+  <line x1="13" y1="51" x2="4" y2="60" stroke="#FFFFFF" stroke-width="1.8"/>
+  <g transform="translate(4,-4)">
+    <path d="M20,17 L37,17 L44,24 L44,47 L20,47 Z" fill="none" stroke="#FFFFFF" stroke-width="3.4" stroke-linejoin="round"/>
+    <polyline points="36,17 36,25 44,25" fill="none" stroke="#FFFFFF" stroke-width="3.2" stroke-linejoin="round"/>
+    <line x1="25" y1="32" x2="39" y2="32" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round"/>
+    <line x1="25" y1="39" x2="35" y2="39" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round"/>
+  </g>
+</svg>
