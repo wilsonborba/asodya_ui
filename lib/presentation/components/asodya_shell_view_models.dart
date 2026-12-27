@@ -60,6 +60,40 @@ class AsodyaWorkspaceNavItem {
   final String? tooltip;
 }
 
+/// Grouped sidebar section rendered inside [AsodyaWorkspaceShell] when
+/// [AsodyaWorkspaceShell.sidebarSections] is supplied.
+@immutable
+class AsodyaSidebarSection {
+  const AsodyaSidebarSection({
+    required this.id,
+    required this.items,
+    this.title,
+  });
+
+  /// Stable identifier for keys and tests.
+  final String id;
+
+  /// Optional uppercase group label displayed above [items].
+  final String? title;
+
+  /// Navigation entries inside this group.
+  final List<AsodyaWorkspaceNavItem> items;
+}
+
+/// Filter option descriptor for [AsodyaFilterBar].
+@immutable
+class AsodyaFilterOption<T> {
+  const AsodyaFilterOption({
+    required this.value,
+    required this.label,
+    this.count,
+  });
+
+  final T value;
+  final String label;
+  final int? count;
+}
+
 /// Presentation view-model for one concise value step inside
 /// [AsodyaNativeOnboarding] (`AS3.NATIVE.01`).
 @immutable

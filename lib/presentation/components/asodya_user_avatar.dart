@@ -34,6 +34,7 @@ class AsodyaUserAvatar extends StatefulWidget {
     this.app,
     this.size = 34.0,
     this.apiBaseUrl = AsodyaUrls.apiBaseUrl,
+    this.avatarUrl,
     this.avatarUrlOverride,
     this.imageHeaders,
     this.imageProviderOverride,
@@ -60,6 +61,7 @@ class AsodyaUserAvatar extends StatefulWidget {
     int? accessLevelOverride,
     double size = 34.0,
     String apiBaseUrl = AsodyaUrls.apiBaseUrl,
+    String? avatarUrl,
     ImageProvider? imageProviderOverride,
     bool enableMenu = true,
     bool showAdminLink = true,
@@ -81,6 +83,7 @@ class AsodyaUserAvatar extends StatefulWidget {
       app: app,
       size: size,
       apiBaseUrl: apiBaseUrl,
+      avatarUrl: avatarUrl ?? profile.avatarUrl,
       avatarUrlOverride: profile.avatarUrlOverride,
       imageHeaders: profile.avatarHeaders,
       imageProviderOverride: imageProviderOverride,
@@ -133,6 +136,10 @@ class AsodyaUserAvatar extends StatefulWidget {
   /// Public API gateway base URL. Defaults to `https://api.asodya.com`.
   final String apiBaseUrl;
 
+  /// Optional explicit versioned avatar URL (relative or absolute). Takes
+  /// precedence over [avatarUrlOverride].
+  final String? avatarUrl;
+
   /// Optional explicit avatar URL override.
   final String? avatarUrlOverride;
 
@@ -174,16 +181,17 @@ class AsodyaUserAvatar extends StatefulWidget {
   final String? semanticLabel;
 
   /// Resolved shared avatar endpoint URI (`GET /user/avatar/v1/{userUuidId}`),
-  /// or `null` when both [avatarUrlOverride] and [userUuidId] are blank.
+  /// honoring versioned [avatarUrl] or [avatarUrlOverride], or `null` when both
+  /// overrides and [userUuidId] are blank.
   Uri? get resolvedAvatarUri {
-    final String? override = avatarUrlOverride?.trim();
-    if (override != null && override.isNotEmpty) {
-      return Uri.parse(override);
-    }
-    if (userUuidId.trim().isEmpty) {
-      return null;
-    }
-    return AsodyaUrls.userAvatarUri(userUuidId, baseUrl: apiBaseUrl);
+    final String? direct = avatarUrl?.trim();
+    final String? effectiveOverride =
+        (direct != null && direct.isNotEmpty) ? direct : avatarUrlOverride;
+    return AsodyaUrls.resolveUserAvatarUri(
+      userUuidId,
+      avatarUrl: effectiveOverride,
+      baseUrl: apiBaseUrl,
+    );
   }
 
   /// True strictly when [showAdminLink] is enabled and [accessLevel] is `1`.
