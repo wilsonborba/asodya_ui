@@ -225,7 +225,7 @@ void main() {
                     icon: const AsodyaIcon(AsodyaIcons.edit, size: 16),
                     onPressed: () {},
                   ),
-                  details: const Text('Last IP: 192.168.1.10'),
+                  details: const Text('Last IP: 198.51.100.10'),
                   onTap: () => tapped = true,
                 ),
               ),
@@ -235,7 +235,7 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.text('Web Production Key'), findsOneWidget);
-        expect(find.text('Last IP: 192.168.1.10'), findsOneWidget);
+        expect(find.text('Last IP: 198.51.100.10'), findsOneWidget);
         final AnimatedContainer surface = tester.widget<AnimatedContainer>(
           find.byKey(AsodyaWorkspaceCard.surfaceKey),
         );

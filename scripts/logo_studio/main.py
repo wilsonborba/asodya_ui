@@ -20,7 +20,7 @@ from presentation.http_server import run_server
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Start standalone Logo Studio server.")
-    parser.add_argument("--host", default=None, help="Bind host (default: 198.51.100.10; forbids 0.0.0.0 and wg0).")
+    parser.add_argument("--host", default=None, help="Bind host (default: 127.0.0.1; forbids 0.0.0.0 and wg0).")
     parser.add_argument("--port", type=int, default=None, help="Bind port (default: 8780).")
     args = parser.parse_args()
 

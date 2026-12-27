@@ -70,10 +70,16 @@ class AsodyaPortalAuthGate extends StatefulWidget {
       ValueKey<String>('asodya_portal_gate_mobile_drawer_close');
   static const Key signInButtonKey =
       ValueKey<String>('asodya_portal_gate_sign_in_button');
+  static const Key drawerSignInButtonKey =
+      ValueKey<String>('asodya_portal_gate_drawer_sign_in_button');
   static const Key secondaryButtonKey =
       ValueKey<String>('asodya_portal_gate_secondary_button');
+  static const Key drawerSecondaryButtonKey =
+      ValueKey<String>('asodya_portal_gate_drawer_secondary_button');
   static const Key signOutButtonKey =
       ValueKey<String>('asodya_portal_gate_sign_out_button');
+  static const Key drawerSignOutButtonKey =
+      ValueKey<String>('asodya_portal_gate_drawer_sign_out_button');
   static const Key errorBannerKey =
       ValueKey<String>('asodya_portal_gate_error_banner');
   static const Key contextNoticeKey =
@@ -136,14 +142,14 @@ class _AsodyaPortalAuthGateState extends State<AsodyaPortalAuthGate> {
   Widget _buildTopBar(
     BuildContext context,
     AsodyaThemeExtension ext,
-    bool isWide,
+    bool isDesktop,
     bool isMobile,
     double width,
   ) {
     final AsodyaColorTokens tokens = ext.colors;
-    final double barHeight = isMobile
-        ? AsodyaSpacing.mobileHeaderHeight
-        : AsodyaSpacing.topBarHeight;
+    final double barHeight = isDesktop
+        ? AsodyaSpacing.publicDesktopTopBarHeight
+        : AsodyaSpacing.mobileHeaderHeight;
     final double horizontalPadding = width < 360.0
         ? AsodyaSpacing.md
         : (isMobile ? AsodyaSpacing.lg : AsodyaSpacing.xl);
@@ -185,7 +191,7 @@ class _AsodyaPortalAuthGateState extends State<AsodyaPortalAuthGate> {
                     ],
                   ),
                 ),
-                if (isWide) ...<Widget>[
+                if (isDesktop) ...<Widget>[
                   if (_hasLanguageControl) ...<Widget>[
                     AsodyaLanguageSelector(
                       activeLanguageCode: widget.activeLanguageCode!,
@@ -197,11 +203,11 @@ class _AsodyaPortalAuthGateState extends State<AsodyaPortalAuthGate> {
                   ],
                   if (widget.onToggleTheme != null)
                     AsodyaThemeToggle(onPressed: widget.onToggleTheme!),
-                ] else if (_hasPreferences) ...<Widget>[
+                ] else ...<Widget>[
                   _PortalDrawerIconButton(
                     key: AsodyaPortalAuthGate.mobileMenuButtonKey,
                     icon: AsodyaIcons.menu,
-                    tooltip: 'Open preferences',
+                    tooltip: 'Open menu',
                     onPressed: () =>
                         _scaffoldKey.currentState?.openEndDrawer(),
                   ),
@@ -214,12 +220,18 @@ class _AsodyaPortalAuthGateState extends State<AsodyaPortalAuthGate> {
     );
   }
 
-  Widget _buildDrawer(BuildContext context, AsodyaThemeExtension ext) {
+  Widget _buildDrawer(
+    BuildContext context,
+    AsodyaThemeExtension ext,
+    double viewportWidth,
+  ) {
     final AsodyaColorTokens tokens = ext.colors;
     final TextTheme textTheme = Theme.of(context).textTheme;
+    final VoidCallback? secondaryAction = _resolvedSecondaryAction;
 
     return Drawer(
       key: AsodyaPortalAuthGate.mobileDrawerKey,
+      width: AsodyaSpacing.drawerWidthFor(viewportWidth),
       backgroundColor: tokens.surfaceL1,
       surfaceTintColor: Colors.transparent,
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
@@ -259,7 +271,7 @@ class _AsodyaPortalAuthGateState extends State<AsodyaPortalAuthGate> {
                   _PortalDrawerIconButton(
                     key: AsodyaPortalAuthGate.mobileDrawerCloseKey,
                     icon: AsodyaIcons.close,
-                    tooltip: 'Close preferences',
+                    tooltip: 'Close menu',
                     onPressed: () => Navigator.of(context).maybePop(),
                   ),
                 ],
@@ -269,30 +281,85 @@ class _AsodyaPortalAuthGateState extends State<AsodyaPortalAuthGate> {
               child: ListView(
                 padding: const EdgeInsets.all(AsodyaSpacing.lg),
                 children: <Widget>[
-                  Text(
-                    'PREFERENCES',
-                    style: textTheme.labelSmall?.copyWith(
-                      color: tokens.inkMuted,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 0.9,
-                    ),
-                  ),
-                  const SizedBox(height: AsodyaSpacing.md),
-                  if (_hasLanguageControl) ...<Widget>[
-                    AsodyaLanguageSelector.segmented(
-                      activeLanguageCode: widget.activeLanguageCode!,
-                      options: widget.languageOptions,
-                      onSelected: widget.onSelectLanguage!,
-                    ),
-                    const SizedBox(height: AsodyaSpacing.md),
-                  ],
-                  if (widget.onToggleTheme != null)
-                    AsodyaThemeToggle.drawerRow(
+                  if (widget.accessDenied && widget.onSignOut != null) ...<Widget>[
+                    AsodyaButton(
+                      key: AsodyaPortalAuthGate.drawerSignOutButtonKey,
+                      label: 'Sign Out',
+                      size: AsodyaButtonSize.medium,
+                      variant: AsodyaButtonVariant.secondary,
+                      leading: const AsodyaIcon(AsodyaIcons.logout, size: 16),
+                      expand: true,
                       onPressed: () {
                         Navigator.of(context).maybePop();
-                        widget.onToggleTheme!();
+                        widget.onSignOut!();
                       },
                     ),
+                  ] else if (!widget.accessDenied) ...<Widget>[
+                    AsodyaButton(
+                      key: AsodyaPortalAuthGate.drawerSignInButtonKey,
+                      label: widget.isCheckingSession
+                          ? widget.checkingLabel
+                          : widget.signInLabel,
+                      loading: widget.isCheckingSession,
+                      size: AsodyaButtonSize.medium,
+                      variant: AsodyaButtonVariant.primary,
+                      leading: widget.isCheckingSession
+                          ? null
+                          : const AsodyaIcon(AsodyaIcons.login, size: 16),
+                      expand: true,
+                      onPressed: widget.isCheckingSession
+                          ? null
+                          : () {
+                              Navigator.of(context).maybePop();
+                              widget.onSignIn();
+                            },
+                    ),
+                  ],
+                  if (widget.secondaryLabel != null &&
+                      secondaryAction != null) ...<Widget>[
+                    const SizedBox(height: AsodyaSpacing.sm),
+                    AsodyaButton(
+                      key: AsodyaPortalAuthGate.drawerSecondaryButtonKey,
+                      label: widget.secondaryLabel!,
+                      size: AsodyaButtonSize.medium,
+                      variant: AsodyaButtonVariant.ghost,
+                      expand: true,
+                      onPressed: () {
+                        Navigator.of(context).maybePop();
+                        secondaryAction();
+                      },
+                    ),
+                  ],
+                  if (_hasPreferences) ...<Widget>[
+                    const Padding(
+                      padding: EdgeInsets.symmetric(vertical: AsodyaSpacing.md),
+                      child: Divider(),
+                    ),
+                    Text(
+                      'PREFERENCES',
+                      style: textTheme.labelSmall?.copyWith(
+                        color: tokens.inkMuted,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 0.9,
+                      ),
+                    ),
+                    const SizedBox(height: AsodyaSpacing.md),
+                    if (_hasLanguageControl) ...<Widget>[
+                      AsodyaLanguageSelector.segmented(
+                        activeLanguageCode: widget.activeLanguageCode!,
+                        options: widget.languageOptions,
+                        onSelected: widget.onSelectLanguage!,
+                      ),
+                      const SizedBox(height: AsodyaSpacing.md),
+                    ],
+                    if (widget.onToggleTheme != null)
+                      AsodyaThemeToggle.drawerRow(
+                        onPressed: () {
+                          Navigator.of(context).maybePop();
+                          widget.onToggleTheme!();
+                        },
+                      ),
+                  ],
                 ],
               ),
             ),
@@ -525,6 +592,7 @@ class _AsodyaPortalAuthGateState extends State<AsodyaPortalAuthGate> {
         final double width = constraints.maxWidth.isFinite
             ? constraints.maxWidth
             : MediaQuery.sizeOf(context).width;
+        final bool isDesktop = AsodyaSpacing.isDesktop(width);
         final bool isWide = width >= 840.0;
         final bool isMobile = AsodyaSpacing.isMobile(width);
         final double horizontalPadding = width < 360.0
@@ -534,12 +602,11 @@ class _AsodyaPortalAuthGateState extends State<AsodyaPortalAuthGate> {
         return Scaffold(
           key: _scaffoldKey,
           backgroundColor: tokens.canvas,
-          endDrawer:
-              (!isWide && _hasPreferences) ? _buildDrawer(context, ext) : null,
+          endDrawer: !isDesktop ? _buildDrawer(context, ext, width) : null,
           body: SafeArea(
             child: Column(
               children: <Widget>[
-                _buildTopBar(context, ext, isWide, isMobile, width),
+                _buildTopBar(context, ext, isDesktop, isMobile, width),
                 Expanded(
                   child: LayoutBuilder(
                     builder: (
