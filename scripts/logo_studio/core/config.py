@@ -60,7 +60,7 @@ def validate_host(host: str) -> str:
     if clean in FORBIDDEN_HOSTS:
         raise ValueError(
             f"Refusing to bind Logo Studio to forbidden address '{clean}'. "
-            "Use 127.0.0.1 or a private LAN IP such as 198.51.100.10."
+            "Use 127.0.0.1 or an approved private interface address."
         )
     try:
         ip = ipaddress.ip_address(clean)
@@ -73,6 +73,6 @@ def validate_host(host: str) -> str:
 
 
 def load_config(host: str | None = None, port: int | None = None) -> ServerConfig:
-    resolved_host = validate_host(host or os.environ.get("LOGO_STUDIO_HOST", "198.51.100.10"))
+    resolved_host = validate_host(host or os.environ.get("LOGO_STUDIO_HOST", "127.0.0.1"))
     resolved_port = int(port or os.environ.get("LOGO_STUDIO_PORT", "8780"))
     return ServerConfig(host=resolved_host, port=resolved_port)

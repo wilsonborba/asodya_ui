@@ -318,10 +318,16 @@ void main() {
           findsOneWidget,
         );
 
-        await tester.tap(find.byKey(AsodyaPublicShell.mobileMenuButtonKey));
+        await tester.tap(
+          find.byKey(AsodyaPublicShell.mobileMenuButtonKey),
+        );
         await tester.pumpAndSettle();
 
         expect(find.byKey(AsodyaPublicShell.mobileDrawerKey), findsOneWidget);
+        expect(
+          find.byKey(AsodyaPublicShell.drawerSignInButtonKey),
+          findsOneWidget,
+        );
         expect(
           find.byKey(AsodyaPublicShell.mobileDrawerCloseKey),
           findsOneWidget,

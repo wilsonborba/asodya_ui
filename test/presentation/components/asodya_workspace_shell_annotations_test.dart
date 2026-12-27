@@ -79,7 +79,7 @@ void main() {
                   ),
                   sidebarStatusCard: const AsodyaSidebarStatusCard(
                     title: 'Sync active',
-                    subtitle: 'Connected to Redis + Postgres',
+                    subtitle: 'Synced across devices',
                     tone: AsodyaSemanticTone.success,
                   ),
                   user: const AsodyaUserProfile(
@@ -147,7 +147,7 @@ void main() {
                   .width;
               expect(
                 drawerW,
-                AsodyaWorkspaceShell.mobileDrawerWidth.clamp(240.0, width),
+                AsodyaSpacing.drawerWidthFor(width),
               );
               expect(
                 find.byKey(AsodyaWorkspaceShell.drawerStatusCardKey),
