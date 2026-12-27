@@ -12,8 +12,10 @@ import '../icons/asodya_icon_data.dart';
 import '../icons/asodya_icons.dart';
 import 'asodya_button.dart';
 import 'asodya_footer.dart';
+import 'asodya_language_selector.dart';
 import 'asodya_logo.dart';
 import 'asodya_shell_view_models.dart';
+import 'asodya_theme_toggle.dart';
 import 'asodya_user_avatar.dart';
 import 'asodya_version_label.dart';
 
@@ -45,7 +47,10 @@ class AsodyaPublicShell extends StatefulWidget {
     this.subTabs = const <AsodyaPublicSubTab>[],
     this.activeSubTabId,
     this.user,
-    this.showThemeToggleInTopBar = false,
+    this.showThemeToggleInTopBar = true,
+    this.activeLanguageCode,
+    this.languageOptions = AsodyaLanguageOption.defaults,
+    this.onSelectLanguage,
     this.showFooter = true,
     this.constrainBodyWidth = true,
     this.maxBodyWidth = AsodyaSpacing.contentMaxWidth,
@@ -102,6 +107,9 @@ class AsodyaPublicShell extends StatefulWidget {
   final String? activeSubTabId;
   final AsodyaUserProfile? user;
   final bool showThemeToggleInTopBar;
+  final String? activeLanguageCode;
+  final List<AsodyaLanguageOption> languageOptions;
+  final ValueChanged<String>? onSelectLanguage;
   final bool showFooter;
 
   /// Bounds [body] inside [maxBodyWidth] so cards and forms never stretch
@@ -296,15 +304,20 @@ class _AsodyaPublicShellState extends State<AsodyaPublicShell> {
                   mainAxisSize: MainAxisSize.min,
                   children: <Widget>[
                     if (isDesktop &&
-                        widget.user == null &&
+                        widget.activeLanguageCode != null &&
+                        widget.onSelectLanguage != null) ...<Widget>[
+                      AsodyaLanguageSelector(
+                        activeLanguageCode: widget.activeLanguageCode!,
+                        options: widget.languageOptions,
+                        onSelected: widget.onSelectLanguage!,
+                      ),
+                      const SizedBox(width: AsodyaSpacing.sm),
+                    ],
+                    if (isDesktop &&
                         widget.showThemeToggleInTopBar &&
                         widget.onToggleTheme != null) ...<Widget>[
-                      _CompactIconButton(
+                      AsodyaThemeToggle(
                         key: AsodyaPublicShell.themeToggleKey,
-                        icon: ext.isDark ? AsodyaIcons.sun : AsodyaIcons.moon,
-                        tooltip: ext.isDark
-                            ? 'Switch to Light Mode'
-                            : 'Switch to Dark Mode',
                         onPressed: widget.onToggleTheme!,
                       ),
                       const SizedBox(width: AsodyaSpacing.sm),
@@ -465,20 +478,43 @@ class _AsodyaPublicShellState extends State<AsodyaPublicShell> {
                       onTap: () =>
                           _handleNavEntryTap(entry, closeDrawer: true),
                     ),
-                  if (widget.onToggleTheme != null) ...<Widget>[
+                  if ((widget.activeLanguageCode != null &&
+                          widget.onSelectLanguage != null) ||
+                      widget.onToggleTheme != null) ...<Widget>[
                     const Padding(
                       padding: EdgeInsets.symmetric(vertical: AsodyaSpacing.sm),
                       child: Divider(),
                     ),
-                    _DrawerNavRow(
-                      icon: ext.isDark ? AsodyaIcons.sun : AsodyaIcons.moon,
-                      label: ext.isDark ? 'Light Mode' : 'Dark Mode',
-                      active: false,
-                      onTap: () {
-                        Navigator.of(context).maybePop();
-                        widget.onToggleTheme?.call();
-                      },
+                    Padding(
+                      padding: const EdgeInsets.only(
+                        left: AsodyaSpacing.sm,
+                        bottom: AsodyaSpacing.sm,
+                      ),
+                      child: Text(
+                        'PREFERENCES',
+                        style: textTheme.labelSmall?.copyWith(
+                          color: tokens.inkMuted,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 0.9,
+                        ),
+                      ),
                     ),
+                    if (widget.activeLanguageCode != null &&
+                        widget.onSelectLanguage != null) ...<Widget>[
+                      AsodyaLanguageSelector.segmented(
+                        activeLanguageCode: widget.activeLanguageCode!,
+                        options: widget.languageOptions,
+                        onSelected: widget.onSelectLanguage!,
+                      ),
+                      const SizedBox(height: AsodyaSpacing.sm),
+                    ],
+                    if (widget.onToggleTheme != null)
+                      AsodyaThemeToggle.drawerRow(
+                        onPressed: () {
+                          Navigator.of(context).maybePop();
+                          widget.onToggleTheme?.call();
+                        },
+                      ),
                   ],
                   if (widget.user != null) ...<Widget>[
                     const Padding(
