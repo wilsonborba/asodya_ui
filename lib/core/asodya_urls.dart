@@ -101,6 +101,28 @@ abstract final class AsodyaUrls {
     return Uri.parse('$normalizedBase/user/avatar/v1/$encodedUuid');
   }
 
+  /// Resolves an explicit [avatarUrl] override (relative `/user/avatar/v1/...`
+  /// or absolute `https://...`) against [baseUrl], falling back to the shared
+  /// endpoint [userAvatarUri] for [userUuidId].
+  static Uri? resolveUserAvatarUri(
+    String userUuidId, {
+    String? avatarUrl,
+    String baseUrl = apiBaseUrl,
+  }) {
+    final String trimmedOverride = (avatarUrl ?? '').trim();
+    if (trimmedOverride.isNotEmpty) {
+      if (trimmedOverride.startsWith('/')) {
+        final String normalizedBase = _normalizeBaseUrl(baseUrl);
+        return Uri.parse('$normalizedBase$trimmedOverride');
+      }
+      return Uri.parse(trimmedOverride);
+    }
+    if (userUuidId.trim().isEmpty) {
+      return null;
+    }
+    return userAvatarUri(userUuidId, baseUrl: baseUrl);
+  }
+
   /// Builds `GET /apps/domain/v1/legal/status` on the public API gateway.
   static Uri legalStatusUri({String baseUrl = apiBaseUrl}) {
     final String normalizedBase = _normalizeBaseUrl(baseUrl);

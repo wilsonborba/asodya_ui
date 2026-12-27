@@ -29,6 +29,7 @@ class AsodyaUserProfile {
     this.displayName,
     this.email,
     this.accessLevel = 0,
+    this.avatarUrl,
     this.avatarUrlOverride,
     this.avatarHeaders,
   });
@@ -45,12 +46,30 @@ class AsodyaUserProfile {
   /// Role access level. Strictly `1` grants Admin portal visibility (`ASB.4`).
   final int accessLevel;
 
-  /// Optional explicit avatar URL override. When omitted, resolves strictly to
+  /// Versioned or explicit avatar URL (for example `/user/avatar/v1/{id}?v={ref}`).
+  final String? avatarUrl;
+
+  /// Backward-compatible alias for [avatarUrl]. When both [avatarUrl] and
+  /// [avatarUrlOverride] are omitted, resolves strictly to
   /// `https://api.asodya.com/user/avatar/v1/{userUuidId}`.
   final String? avatarUrlOverride;
 
   /// Optional HTTP headers forwarded when fetching the user's avatar image.
   final Map<String, String>? avatarHeaders;
+
+  /// Effective avatar URL override preferring [avatarUrl] over
+  /// [avatarUrlOverride].
+  String? get effectiveAvatarUrl {
+    final String? direct = avatarUrl?.trim();
+    if (direct != null && direct.isNotEmpty) {
+      return direct;
+    }
+    final String? legacy = avatarUrlOverride?.trim();
+    if (legacy != null && legacy.isNotEmpty) {
+      return legacy;
+    }
+    return null;
+  }
 
   /// True strictly when [accessLevel] equals `1`.
   bool get isAdmin => accessLevel == 1;
@@ -72,7 +91,7 @@ class AsodyaUserProfile {
         other.displayName == displayName &&
         other.email == email &&
         other.accessLevel == accessLevel &&
-        other.avatarUrlOverride == avatarUrlOverride;
+        other.effectiveAvatarUrl == effectiveAvatarUrl;
   }
 
   @override
@@ -81,7 +100,7 @@ class AsodyaUserProfile {
         displayName,
         email,
         accessLevel,
-        avatarUrlOverride,
+        effectiveAvatarUrl,
       );
 }
 

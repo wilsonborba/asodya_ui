@@ -67,6 +67,26 @@ void main() {
         avatar.resolvedAvatarUri.toString().contains('/apps/profile/'),
         isFalse,
       );
+
+      const AsodyaUserAvatar relativeVersioned = AsodyaUserAvatar(
+        userUuidId: 'abc-123-def',
+        avatarUrl: '/user/avatar/v1/abc-123-def?v=77e7478b0afc47688c86fd9a09f89c37',
+      );
+      expect(
+        relativeVersioned.resolvedAvatarUri.toString(),
+        'https://api.asodya.com/user/avatar/v1/abc-123-def?v=77e7478b0afc47688c86fd9a09f89c37',
+      );
+
+      final AsodyaUserAvatar fromProfile = AsodyaUserAvatar.fromProfile(
+        const AsodyaUserProfile(
+          userUuidId: 'abc-123-def',
+          avatarUrl: 'https://api.asodya.com/user/avatar/v1/abc-123-def?v=nextref',
+        ),
+      );
+      expect(
+        fromProfile.resolvedAvatarUri.toString(),
+        'https://api.asodya.com/user/avatar/v1/abc-123-def?v=nextref',
+      );
     });
 
     testWidgets(
