@@ -1,3 +1,10 @@
+## [0.2.0] - 2026-12-27
+
+### Features
+
+- *(ui)* Extract Annotations workspace dashboard pattern (`AsodyaWorkspaceShell`, `AsodyaWorkspaceHeader`, `AsodyaWorkspaceSearchField`, `AsodyaMetricStrip`, `AsodyaMetricTile`, `AsodyaFilterBar`, `AsodyaWorkspaceCard`, `AsodyaSidebarStatusCard`, `AsodyaPaginationBar`, `AsodyaSidebarSection`)
+- *(avatar)* Support versioned `avatarUrl` overrides and relative `/user/avatar/v1/{uuid}?v={ref}` resolution in `AsodyaUrls.resolveUserAvatarUri`, `AsodyaUserProfile`, and `AsodyaUserAvatar`
+
 ## [0.1.0] - 2026-12-26
 
 ### 🚀 Features
