@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:asodya_ui/asodya_ui.dart';
@@ -454,9 +455,14 @@ void main() {
       for (final AsodyaAppId app in subApps) {
         final String svgSource = File(app.svgAssetPath!).readAsStringSync();
         expect(
-          svgSource.contains('<text'),
           app.hasEmbeddedSvgText,
-          reason: '${app.slug} hasEmbeddedSvgText must match SVG markup',
+          isFalse,
+          reason: '${app.slug} L1 SVG must be pure vector without <text>',
+        );
+        expect(
+          svgSource.toLowerCase().contains('<text'),
+          isFalse,
+          reason: '${app.slug} L1 SVG must not contain <text> markup',
         );
         expect(
           svgSource.toUpperCase().contains('#FF7A00'),
@@ -465,7 +471,7 @@ void main() {
         );
 
         final AsodyaLogo autoLogo = AsodyaLogo(app, size: 48);
-        expect(autoLogo.resolvesToSvg, !app.hasEmbeddedSvgText);
+        expect(autoLogo.resolvesToSvg, isTrue);
         await tester.pumpWidget(
           Directionality(
             textDirection: TextDirection.ltr,
@@ -473,11 +479,7 @@ void main() {
           ),
         );
         await tester.pump();
-        if (app.hasEmbeddedSvgText) {
-          expect(find.byType(Image), findsOneWidget);
-        } else {
-          expect(find.byType(SvgPicture), findsOneWidget);
-        }
+        expect(find.byType(SvgPicture), findsOneWidget);
 
         await tester.pumpWidget(
           Directionality(
@@ -558,6 +560,44 @@ void main() {
         );
         expect(bytes.lengthInBytes, greaterThan(0), reason: assetPath);
       }
+    });
+
+    test(
+        'logo_registry.json lists 36 unique glyphs and deterministic generator --check passes',
+        () {
+      final File registryFile = File(
+        '${AsodyaAppId.assetDirectory}/logo_registry.json',
+      );
+      expect(registryFile.existsSync(), isTrue);
+      final Map<String, dynamic> registry =
+          jsonDecode(registryFile.readAsStringSync()) as Map<String, dynamic>;
+      expect(registry['standard'], 'AS3.LOGO.DETERMINISTIC.v2');
+      expect(registry['total_glyphs'], 36);
+      expect(registry['assigned_count'], 7);
+      expect(registry['available_count'], 29);
+
+      final List<dynamic> assignedApps =
+          registry['assigned_apps'] as List<dynamic>;
+      final List<dynamic> availableGlyphs =
+          registry['available_glyphs'] as List<dynamic>;
+      final Set<String> allGlyphIds = <String>{
+        for (final dynamic item in assignedApps)
+          (item as Map<String, dynamic>)['glyph_id'] as String,
+        for (final dynamic item in availableGlyphs)
+          (item as Map<String, dynamic>)['glyph_id'] as String,
+      };
+      expect(allGlyphIds.length, 36);
+      expect(assignedApps.length, 7);
+
+      final ProcessResult checkResult = Process.runSync(
+        'python3',
+        <String>['scripts/generate_subapp_logos.py', '--check'],
+      );
+      expect(
+        checkResult.exitCode,
+        0,
+        reason: 'stderr=${checkResult.stderr}\nstdout=${checkResult.stdout}',
+      );
     });
   });
 }
