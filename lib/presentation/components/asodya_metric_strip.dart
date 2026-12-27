@@ -10,6 +10,10 @@ import '../icons/asodya_icon_data.dart';
 
 /// Compact, bounded KPI metric tile derived from the Annotations dashboard
 /// stats strip (`AS3.RULE.01` width guard and `AS3.RULE.02` 0px accent corner).
+///
+/// Follows `AS3.LAWS.v1` (`9a9a1a81e255429dbc57e910fdeb4ccf`, `UXL.03`):
+/// [accentEdge] defaults to `null` and must be reserved strictly for active
+/// selection or critical warning or danger alerts, never decorative KPI tiles.
 class AsodyaMetricTile extends StatefulWidget {
   const AsodyaMetricTile({
     super.key,
@@ -31,6 +35,11 @@ class AsodyaMetricTile extends StatefulWidget {
   final String value;
   final String? hint;
   final AsodyaIconData? icon;
+  /// Optional colored accent stripe edge.
+  ///
+  /// Defaults to `null`. Per `AS3.LAWS.v1` (`9a9a1a81e255429dbc57e910fdeb4ccf`,
+  /// `UXL.03`), reserve this strictly for active selection or critical warning
+  /// or danger alerts. Never apply colored stripes to decorative KPI tiles.
   final AsodyaAccentEdge? accentEdge;
   final Color? accentColor;
   final double? maxWidth;
