@@ -27,12 +27,13 @@ enum AsodyaLogoPngSize {
 }
 
 /// Canonical registry of Asodya applications, portals, subdomains, and locked
-/// brand/app logo assets.
+/// brand/app logo assets (`AS3.LOGO.DETERMINISTIC.v2`).
 ///
 /// Sub-app display names never carry an `Asodya` prefix.
 /// The exact original `asodya_logo.png` is strictly used for `asodya`,
 /// `supports`, `profile`, and `admin`. The 7 sub-apps resolve strictly to
-/// their locked Logo Studio SVG and PNG exports.
+/// their deterministic `L1` Extruded Asodya Cube Mark pure-vector SVG and
+/// sized PNG exports (`48`, `128`, `512` px).
 enum AsodyaAppId {
   /// Main Asodya hub (`asodya.com`).
   asodya(
@@ -49,7 +50,7 @@ enum AsodyaAppId {
     displayName: 'Tasks',
     subdomain: 'tasks.asodya.com',
     usesMainAsodyaLogo: false,
-    hasEmbeddedSvgText: true,
+    hasEmbeddedSvgText: false,
   ),
 
   /// Annotations notes and drawing application (`annotations.asodya.com`).
@@ -58,7 +59,7 @@ enum AsodyaAppId {
     displayName: 'Annotations',
     subdomain: 'annotations.asodya.com',
     usesMainAsodyaLogo: false,
-    hasEmbeddedSvgText: true,
+    hasEmbeddedSvgText: false,
   ),
 
   /// Certifications study and exam application (`certifications.asodya.com`).
@@ -94,7 +95,7 @@ enum AsodyaAppId {
     displayName: 'Parallax',
     subdomain: 'parallax.asodya.com',
     usesMainAsodyaLogo: false,
-    hasEmbeddedSvgText: true,
+    hasEmbeddedSvgText: false,
   ),
 
   /// Oryzelo ranking application (`oryzelo.asodya.com`).

@@ -6,10 +6,9 @@ import '../../domain/models/asodya_app_id.dart';
 /// Rendering format preference for [AsodyaLogo].
 enum AsodyaLogoFormat {
   /// Uses the exact original `asodya_logo.png` for `asodya`, `supports`,
-  /// `profile`, and `admin`; locked PNG exports for sub-apps with embedded
-  /// `<text>` glyphs (`tasks`, `annotations`, `parallax`) so typography stays
-  /// identical across platforms; and locked SVG assets for pure-vector
-  /// sub-apps (`certifications`, `cortex`, `reports`, `oryzelo`).
+  /// `profile`, and `admin`, and renders pure-vector `L1` SVG assets for all
+  /// 7 deterministic sub-apps (`AS3.LOGO.DETERMINISTIC.v2`). Sub-apps with
+  /// [AsodyaAppId.hasEmbeddedSvgText] equal to `true` fall back to PNG.
   auto,
 
   /// Renders the locked SVG asset for the 7 sub-apps and strictly keeps
