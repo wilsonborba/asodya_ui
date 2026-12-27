@@ -215,12 +215,26 @@ class _AsodyaPublicShellState extends State<AsodyaPublicShell> {
     AsodyaThemeExtension ext,
     bool isDesktop,
     bool isMobile,
+    double viewportWidth,
     List<_PublicNavEntry> entries,
   ) {
     final AsodyaColorTokens tokens = ext.colors;
     final double barHeight = isMobile
         ? AsodyaSpacing.mobileHeaderHeight
         : AsodyaSpacing.topBarHeight;
+    final double horizontalPadding = viewportWidth < 360.0
+        ? AsodyaSpacing.md
+        : (isMobile ? AsodyaSpacing.lg : AsodyaSpacing.xl);
+    final double effectiveBarWidth =
+        viewportWidth.clamp(0.0, widget.maxBodyWidth);
+    final double innerWidth =
+        (effectiveBarWidth - horizontalPadding * 2).clamp(0.0, double.infinity);
+    const double minBrandLockupWidth = 84.0;
+    final double trailingFixedWidth =
+        !isDesktop ? (44.0 + AsodyaSpacing.sm) : 0.0;
+    final double maxMobileCtaWidth =
+        (innerWidth - trailingFixedWidth - AsodyaSpacing.sm - minBrandLockupWidth)
+            .clamp(64.0, double.infinity);
 
     return Container(
       key: AsodyaPublicShell.topBarKey,
@@ -234,17 +248,15 @@ class _AsodyaPublicShellState extends State<AsodyaPublicShell> {
         child: ConstrainedBox(
           constraints: BoxConstraints(maxWidth: widget.maxBodyWidth),
           child: Padding(
-            padding: EdgeInsets.symmetric(
-              horizontal: isMobile ? AsodyaSpacing.lg : AsodyaSpacing.xl,
-            ),
+            padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
             child: Row(
               children: <Widget>[
-                _BrandLockupButton(
-                  key: AsodyaPublicShell.brandButtonKey,
-                  app: widget.app,
-                  onPressed: _handleBrandTap,
-                ),
                 if (isDesktop && entries.isNotEmpty) ...<Widget>[
+                  _BrandLockupButton(
+                    key: AsodyaPublicShell.brandButtonKey,
+                    app: widget.app,
+                    onPressed: _handleBrandTap,
+                  ),
                   const SizedBox(width: AsodyaSpacing.xl),
                   Expanded(
                     child: SingleChildScrollView(
@@ -267,8 +279,19 @@ class _AsodyaPublicShellState extends State<AsodyaPublicShell> {
                       ),
                     ),
                   ),
-                ] else
-                  const Spacer(),
+                ] else ...<Widget>[
+                  Expanded(
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: _BrandLockupButton(
+                        key: AsodyaPublicShell.brandButtonKey,
+                        app: widget.app,
+                        onPressed: _handleBrandTap,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: AsodyaSpacing.sm),
+                ],
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: <Widget>[
@@ -298,12 +321,19 @@ class _AsodyaPublicShellState extends State<AsodyaPublicShell> {
                         onSignOut: widget.onSignOut,
                       )
                     else if (widget.onSignIn != null)
-                      AsodyaButton(
-                        key: AsodyaPublicShell.signInButtonKey,
-                        label: widget.signInLabel,
-                        size: AsodyaButtonSize.small,
-                        variant: AsodyaButtonVariant.primary,
-                        onPressed: widget.onSignIn,
+                      ConstrainedBox(
+                        constraints: BoxConstraints(
+                          maxWidth: isDesktop
+                              ? double.infinity
+                              : maxMobileCtaWidth,
+                        ),
+                        child: AsodyaButton(
+                          key: AsodyaPublicShell.signInButtonKey,
+                          label: widget.signInLabel,
+                          size: AsodyaButtonSize.small,
+                          variant: AsodyaButtonVariant.primary,
+                          onPressed: widget.onSignIn,
+                        ),
                       ),
                     if (!isDesktop) ...<Widget>[
                       const SizedBox(width: AsodyaSpacing.sm),
@@ -311,6 +341,7 @@ class _AsodyaPublicShellState extends State<AsodyaPublicShell> {
                         key: AsodyaPublicShell.mobileMenuButtonKey,
                         icon: AsodyaIcons.menu,
                         tooltip: 'Open navigation menu',
+                        size: 44.0,
                         onPressed: () =>
                             _scaffoldKey.currentState?.openEndDrawer(),
                       ),
@@ -329,8 +360,12 @@ class _AsodyaPublicShellState extends State<AsodyaPublicShell> {
     BuildContext context,
     AsodyaThemeExtension ext,
     bool isMobile,
+    double viewportWidth,
   ) {
     final AsodyaColorTokens tokens = ext.colors;
+    final double horizontalPadding = viewportWidth < 360.0
+        ? AsodyaSpacing.md
+        : (isMobile ? AsodyaSpacing.lg : AsodyaSpacing.xl);
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
@@ -342,9 +377,7 @@ class _AsodyaPublicShellState extends State<AsodyaPublicShell> {
           constraints: BoxConstraints(maxWidth: widget.maxBodyWidth),
           child: SingleChildScrollView(
             scrollDirection: Axis.horizontal,
-            padding: EdgeInsets.symmetric(
-              horizontal: isMobile ? AsodyaSpacing.lg : AsodyaSpacing.xl,
-            ),
+            padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
             child: Row(
               children: <Widget>[
                 for (final AsodyaPublicSubTab tab in widget.subTabs)
@@ -389,23 +422,31 @@ class _AsodyaPublicShellState extends State<AsodyaPublicShell> {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: <Widget>[
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: <Widget>[
-                      AsodyaLogo(widget.app, size: 24),
-                      const SizedBox(width: AsodyaSpacing.sm),
-                      Text(
-                        widget.app.displayName,
-                        style: textTheme.titleMedium?.copyWith(
-                          color: tokens.inkPrimary,
+                  Expanded(
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        AsodyaLogo(widget.app, size: 24),
+                        const SizedBox(width: AsodyaSpacing.sm),
+                        Flexible(
+                          child: Text(
+                            widget.app.displayName,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: textTheme.titleMedium?.copyWith(
+                              color: tokens.inkPrimary,
+                            ),
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
+                  const SizedBox(width: AsodyaSpacing.xs),
                   _CompactIconButton(
                     key: AsodyaPublicShell.mobileDrawerCloseKey,
                     icon: AsodyaIcons.close,
                     tooltip: 'Close navigation menu',
+                    size: 44.0,
                     onPressed: () => Navigator.of(context).maybePop(),
                   ),
                 ],
@@ -561,9 +602,9 @@ class _AsodyaPublicShellState extends State<AsodyaPublicShell> {
           body: SafeArea(
             child: Column(
               children: <Widget>[
-                _buildTopBar(context, ext, isDesktop, isMobile, entries),
+                _buildTopBar(context, ext, isDesktop, isMobile, width, entries),
                 if (widget.subTabs.isNotEmpty)
-                  _buildSubTabsBar(context, ext, isMobile),
+                  _buildSubTabsBar(context, ext, isMobile, width),
                 if (widget.banner != null) widget.banner!,
                 Expanded(
                   child: widget.scrollable
@@ -659,6 +700,7 @@ class _BrandLockupButtonState extends State<_BrandLockupButton> {
           child: AnimatedContainer(
             duration: ext.motion.effectiveFast,
             curve: ext.motion.standardCurve,
+            constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
             padding: const EdgeInsets.symmetric(
               horizontal: AsodyaSpacing.xs,
               vertical: AsodyaSpacing.xs,
@@ -676,14 +718,17 @@ class _BrandLockupButtonState extends State<_BrandLockupButton> {
               children: <Widget>[
                 AsodyaLogo(widget.app, size: 28),
                 const SizedBox(width: AsodyaSpacing.sm),
-                Text(
-                  widget.app.displayName,
-                  maxLines: 1,
-                  softWrap: false,
-                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                        color: tokens.inkPrimary,
-                        fontWeight: FontWeight.w700,
-                      ),
+                Flexible(
+                  child: Text(
+                    widget.app.displayName,
+                    maxLines: 1,
+                    softWrap: false,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                          color: tokens.inkPrimary,
+                          fontWeight: FontWeight.w700,
+                        ),
+                  ),
                 ),
               ],
             ),
@@ -808,11 +853,13 @@ class _CompactIconButton extends StatefulWidget {
     required this.icon,
     required this.tooltip,
     required this.onPressed,
+    this.size = 36.0,
   });
 
   final AsodyaIconData icon;
   final String tooltip;
   final VoidCallback onPressed;
+  final double size;
 
   @override
   State<_CompactIconButton> createState() => _CompactIconButtonState();
@@ -858,8 +905,8 @@ class _CompactIconButtonState extends State<_CompactIconButton> {
             child: AnimatedContainer(
               duration: ext.motion.effectiveFast,
               curve: ext.motion.standardCurve,
-              width: 36,
-              height: 36,
+              width: widget.size,
+              height: widget.size,
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 color: _hovered ? tokens.surfaceL2 : Colors.transparent,
