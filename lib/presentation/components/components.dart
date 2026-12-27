@@ -1,8 +1,10 @@
 export 'asodya_badge.dart';
 export 'asodya_button.dart';
+export 'asodya_canvas_section.dart';
 export 'asodya_card.dart';
 export 'asodya_filter_bar.dart';
 export 'asodya_footer.dart';
+export 'asodya_hairline_row.dart';
 export 'asodya_metric_strip.dart';
 export 'asodya_native_onboarding.dart';
 export 'asodya_pagination_bar.dart';
