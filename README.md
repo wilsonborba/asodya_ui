@@ -8,8 +8,21 @@ Shared Flutter UI/UX design system package for Asodya applications (Web, Android
 - `lib/dal/`: Local consent storage interface and remote legal/avatar HTTP adapters.
 - `lib/domain/`: Design system models, app catalog registry, legal consent sync logic.
 - `lib/presentation/`: Reusable components, responsive public and workspace shells (`AsodyaWorkspaceShell`, `AsodyaWorkspaceHeader`, `AsodyaWorkspaceSearchField`, `AsodyaMetricStrip`, `AsodyaFilterBar`, `AsodyaWorkspaceCard`, `AsodyaSidebarStatusCard`, `AsodyaPaginationBar`), native onboarding, compiled Adobe Spectrum 2 icons, and assets (`lib/presentation/assets/`).
-- `docs/dashboard_pattern.md`: Canonical Annotations-derived workspace dashboard specification and component mapping for `profile`, `admin`, `supports`, and `tasks`.
 - `scripts/`: Standalone DDD `Logo Studio` server (`bash scripts/start_logo_studio.sh`) exporting deterministic `logos.sql`, `logos.json`, SVG, and PNG icons.
+
+## Annotations Dashboard Pattern
+
+`asodya_ui` provides the internal workspace pattern extracted from `annotations` web (`MyNotesPage`):
+
+- **Shell (`AsodyaWorkspaceShell`)**: Opt into `proportionalSidebar: true` for `(width * 0.185).clamp(220.0, 280.0)` desktop width, `288px` drawer, and `60px` desktop / `64px` mobile bar heights; `useEndDrawer: true` for right-side `endDrawer` with left brand lockup and `44x44` bordered menu button on `< 1024px`; `sidebarSections` (`AsodyaSidebarSection`) for grouped navigation with active `0px`-corner left accent stripes; top-bar search (`AsodyaWorkspaceSearchField`), `primaryAction`, `sidebarStatusCard`, and Rule 29 `AsodyaVersionLabel`.
+- **Content Primitives**: `AsodyaWorkspaceHeader`, `AsodyaMetricStrip` + `AsodyaMetricTile`, `AsodyaFilterBar` + `AsodyaFilterOption`, `AsodyaWorkspaceCard`, `AsodyaSidebarStatusCard`, `AsodyaPaginationBar`, and cache-busted `AsodyaUserAvatar(avatarUrl: ...)` resolving relative `/user/avatar/v1/{uuid}?v={ref}` URLs via `AsodyaUrls.resolveUserAvatarUri`.
+
+| Portal / App | Shell & Sidebar | Header, Metrics & Filter | Card / List & Pagination | Status & Avatar |
+| --- | --- | --- | --- | --- |
+| `profile` | `proportionalSidebar`, `useEndDrawer`, `AsodyaSidebarSection` (`Account`, `Security`, `Sessions`, `Consents`) | `AsodyaWorkspaceHeader`, `AsodyaMetricStrip` | `AsodyaWorkspaceCard` | `AsodyaSidebarStatusCard`, `AsodyaUserAvatar(avatarUrl: ...)` |
+| `admin` | `proportionalSidebar`, `useEndDrawer`, `searchHint`, `AsodyaSidebarSection` (`Overview`, `Users`, `Services`, `Audit`) | `AsodyaWorkspaceHeader`, `AsodyaMetricStrip`, `AsodyaFilterBar` | `AsodyaWorkspaceCard` (with `details`), `AsodyaPaginationBar` | `AsodyaSidebarStatusCard` |
+| `supports` | `proportionalSidebar`, `useEndDrawer`, `primaryAction`, `searchHint` | `AsodyaWorkspaceHeader`, `AsodyaMetricStrip`, `AsodyaFilterBar` | `AsodyaWorkspaceCard`, `AsodyaPaginationBar` | `AsodyaSidebarStatusCard` |
+| `tasks` | `proportionalSidebar`, `useEndDrawer`, `primaryAction`, `searchHint` | `AsodyaWorkspaceHeader`, `AsodyaMetricStrip`, `AsodyaFilterBar` | `AsodyaWorkspaceCard`, `AsodyaPaginationBar` | `AsodyaSidebarStatusCard` |
 
 ## Usage
 
