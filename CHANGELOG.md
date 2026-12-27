@@ -1,3 +1,14 @@
+## [0.3.0] - 2026-12-27
+
+### Features
+
+- *(ui)* Add cardless open-canvas primitives `AsodyaCanvasSection` and `AsodyaHairlineRow` aligned with `AS3.LAWS.v1`
+- *(ui)* Apply `AS3.LAWS.v1` accent-stripe scarcity in `AsodyaNativeOnboarding` and document stripe rules on `AsodyaCard`, `AsodyaMetricTile`, `AsodyaWorkspaceCard`, and `README.md`
+
+### Bug Fixes
+
+- *(ui)* Fix `AsodyaPublicShell` top bar horizontal overflow at 320px width and enforce 44x44px mobile touch targets
+
 ## [0.2.0] - 2026-12-27
 
 ### Features
