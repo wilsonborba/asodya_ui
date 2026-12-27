@@ -346,5 +346,99 @@ void main() {
         expect(find.byKey(AsodyaPublicShell.mobileDrawerKey), findsNothing);
       },
     );
+
+    testWidgets(
+      'renders without horizontal overflow across 320x640, 390x844, 768x1024, and 1440x900 for tasks and certifications',
+      (WidgetTester tester) async {
+        addTearDown(tester.view.reset);
+
+        const List<Size> viewports = <Size>[
+          Size(320, 640),
+          Size(390, 844),
+          Size(768, 1024),
+          Size(1440, 900),
+        ];
+
+        for (final AsodyaAppId app in const <AsodyaAppId>[
+          AsodyaAppId.tasks,
+          AsodyaAppId.certifications,
+        ]) {
+          for (final Size viewport in viewports) {
+            tester.view.physicalSize = viewport;
+            tester.view.devicePixelRatio = 1.0;
+
+            await tester.pumpWidget(
+              MaterialApp(
+                theme: viewport.width <= 390
+                    ? AsodyaTheme.light()
+                    : AsodyaTheme.dark(),
+                home: AsodyaPublicShell(
+                  app: app,
+                  version: '0.3.0',
+                  deployedAt: deployedAt,
+                  showDownloads: true,
+                  signInLabel: 'Open Workspace',
+                  onSignIn: () {},
+                  body: const Text('Shell responsive check'),
+                ),
+              ),
+            );
+            await tester.pumpAndSettle();
+
+            expect(
+              tester.takeException(),
+              isNull,
+              reason: 'app=${app.name}, viewport=$viewport',
+            );
+
+            final Size brandSize = tester.getSize(
+              find.byKey(AsodyaPublicShell.brandButtonKey),
+            );
+            expect(
+              brandSize.height,
+              greaterThanOrEqualTo(44.0),
+              reason: 'brand touch target at $viewport',
+            );
+
+            if (viewport.width < AsodyaSpacing.desktopMinWidth) {
+              final Size menuSize = tester.getSize(
+                find.byKey(AsodyaPublicShell.mobileMenuButtonKey),
+              );
+              expect(
+                menuSize.width,
+                greaterThanOrEqualTo(44.0),
+                reason: 'menu button width at $viewport',
+              );
+              expect(
+                menuSize.height,
+                greaterThanOrEqualTo(44.0),
+                reason: 'menu button height at $viewport',
+              );
+
+              await tester.tap(
+                find.byKey(AsodyaPublicShell.mobileMenuButtonKey),
+              );
+              await tester.pumpAndSettle();
+              expect(
+                tester.takeException(),
+                isNull,
+                reason: 'drawer open at app=${app.name}, viewport=$viewport',
+              );
+
+              final Size closeSize = tester.getSize(
+                find.byKey(AsodyaPublicShell.mobileDrawerCloseKey),
+              );
+              expect(closeSize.width, greaterThanOrEqualTo(44.0));
+              expect(closeSize.height, greaterThanOrEqualTo(44.0));
+
+              await tester.tap(
+                find.byKey(AsodyaPublicShell.mobileDrawerCloseKey),
+              );
+              await tester.pumpAndSettle();
+            }
+          }
+        }
+      },
+    );
   });
 }

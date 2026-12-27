@@ -9,6 +9,13 @@ import '../../core/theme/asodya_theme_extension.dart';
 /// Canonical Asodya v3 surface card enforcing fixed intrinsic proportions
 /// (`AS3.RULE.01`) and strict `0px` straight corners on any colored accent
 /// edge (`AS3.RULE.02`).
+///
+/// Follows `AS3.LAWS.v1` (`9a9a1a81e255429dbc57e910fdeb4ccf`):
+/// - Prefer open-canvas [AsodyaCanvasSection] or [AsodyaHairlineRow] when
+///   proximity or `1px` hairlines separate content cleanly (`UXG.01`, `UXG.02`).
+/// - [accentEdge] defaults to `null` and must be reserved strictly for active
+///   navigation or selection, or critical warning or danger alerts (`UXL.03`).
+///   Never apply colored edge stripes to decorative or static cards.
 class AsodyaCard extends StatefulWidget {
   const AsodyaCard({
     super.key,
@@ -33,6 +40,12 @@ class AsodyaCard extends StatefulWidget {
       ValueKey<String>('asodya_card_accent_stripe');
 
   final Widget child;
+  /// Optional colored accent stripe edge.
+  ///
+  /// Defaults to `null`. Per `AS3.LAWS.v1` (`9a9a1a81e255429dbc57e910fdeb4ccf`,
+  /// `UXL.03`), reserve this strictly for active navigation, active selection,
+  /// or critical warning or danger alerts. Never use it on decorative or static
+  /// cards.
   final AsodyaAccentEdge? accentEdge;
   final Color? accentColor;
   final double accentThickness;

@@ -306,8 +306,7 @@ class _AsodyaNativeOnboardingState extends State<AsodyaNativeOnboarding> {
         const SizedBox(height: AsodyaSpacing.xl),
         AsodyaBadge(
           label: badgeText,
-          tone: AsodyaBadgeTone.info,
-          accentEdge: AsodyaAccentEdge.left,
+          tone: AsodyaBadgeTone.neutral,
         ),
         const SizedBox(height: AsodyaSpacing.md),
         Text(
@@ -608,8 +607,9 @@ class _LegalConsentCheckTile extends StatelessWidget {
 
     return AsodyaCard(
       maxWidth: null,
-      accentEdge: AsodyaAccentEdge.left,
-      accentColor: checked ? tokens.brandGreen : tokens.brandPurple,
+      backgroundColor: tokens.surfaceL1,
+      borderColor:
+          checked ? tokens.brandGreen.withValues(alpha: 0.45) : tokens.border,
       padding: const EdgeInsets.all(AsodyaSpacing.md),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
