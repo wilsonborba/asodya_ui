@@ -1,1 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><defs><clipPath id="cp"><rect x="8" y="8" width="240" height="240" rx="56" ry="56"/></clipPath></defs><g clip-path="url(#cp)"><rect x="0" y="0" width="256" height="256" fill="#0D0F14"/><g transform="translate(128 128) rotate(0) scale(1.00)"><rect x="-64" y="10" width="34" height="60" rx="9" fill="#65E800"/><rect x="-17" y="-28" width="34" height="98" rx="9" fill="#65E800"/><rect x="30" y="-68" width="34" height="138" rx="9" fill="#8C52FF"/></g></g></svg>
+<svg width="64" height="64" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+  <polygon points="4,14 13,5 13,51 4,60" fill="#22D3EE"/>
+  <polygon points="4,60 13,51 59,51 50,60" fill="#22FF88"/>
+  <rect x="13" y="5" width="46" height="46" fill="#171920"/>
+  <polyline points="13,5 13,51 59,51" fill="none" stroke="#FFFFFF" stroke-width="1.8"/>
+  <line x1="13" y1="51" x2="4" y2="60" stroke="#FFFFFF" stroke-width="1.8"/>
+  <g transform="translate(4,-4)">
+    <rect x="18" y="34" width="7" height="13" rx="1.5" fill="#FFFFFF"/>
+    <rect x="28.5" y="26" width="7" height="21" rx="1.5" fill="#FFFFFF"/>
+    <rect x="39" y="18" width="7" height="29" rx="1.5" fill="#FFFFFF"/>
+  </g>
+</svg>
