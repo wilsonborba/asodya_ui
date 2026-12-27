@@ -1,3 +1,11 @@
+## [0.5.0] - 2026-12-27
+
+### Features
+
+- *(chrome)* Add zero-freedom `AsodyaThemeToggle` (44x44 Sun/Moon button and `.drawerRow`) and `AsodyaLanguageSelector` (`AsodyaLanguageOption`, L1 popover, and `.segmented` `EN | PT | TH` bar for mobile drawers) enforcing strict one-icon-one-job separation (`AS3.CHROME.CONTROLS.01`)
+- *(auth)* Add `AsodyaPortalAuthGate` canonical no-auto-redirect auth-first portal gate for `profile`, `supports`, and `admin` with open `L0` canvas layout, optional borderless visual slot, inline checking state, danger alert banner, `accessDenied` state, and Rule 29 `AsodyaFooter` (`AS3.AUTH.GATE.01`)
+- *(shells)* Wire `activeLanguageCode`, `languageOptions`, and `onSelectLanguage` into `AsodyaPublicShell` and `AsodyaWorkspaceShell` with deterministic desktop slot ordering and mobile `PREFERENCES` slide-drawer separation
+
 ## [0.4.0] - 2026-12-27
 
 ### Features
