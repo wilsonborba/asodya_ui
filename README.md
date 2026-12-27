@@ -10,6 +10,11 @@ Shared Flutter UI/UX design system package for Asodya applications (Web, Android
 - `lib/presentation/`: Reusable components, responsive public and workspace shells (`AsodyaWorkspaceShell`, `AsodyaWorkspaceHeader`, `AsodyaWorkspaceSearchField`, `AsodyaMetricStrip`, `AsodyaFilterBar`, `AsodyaWorkspaceCard`, `AsodyaSidebarStatusCard`, `AsodyaPaginationBar`), native onboarding, compiled Adobe Spectrum 2 icons, and assets (`lib/presentation/assets/`).
 - `scripts/`: Deterministic `L1` sub-app logo generator (`python3 scripts/generate_subapp_logos.py`) exporting `AS3.LOGO.DETERMINISTIC.v2` SVG, PNG (`48`, `128`, `512` px), and `logo_registry.json`, plus standalone `Logo Studio` server (`bash scripts/start_logo_studio.sh`).
 
+## Zero-Freedom Top-Bar Controls and Portal Auth Gate (`AS3.CHROME.CONTROLS.01`, `AS3.AUTH.GATE.01`)
+
+- **Separate Top-Bar Controls**: Use `AsodyaThemeToggle` strictly for Light/Dark switching (Sun/Moon icon, `44x44` hit target, `.drawerRow` for mobile drawers) and `AsodyaLanguageSelector` strictly for language selection (`Globe + ISO + chevronDown` opening a bordered `L1` popover on desktop, `.segmented` `EN | PT | TH` pill bar inside mobile drawers). Never combine Language and Theme into one icon or gear menu.
+- **No-Auto-Redirect Portal Gate**: Use `AsodyaPortalAuthGate` on auth-first portals (`profile`, `supports`, `admin`). It renders a minimal top bar, open `L0` canvas split (`maxWidth: 960px`, borderless optional visual), calm error/access-denied states, inline session-checking state on the Sign In CTA, and Rule 29 `AsodyaFooter`.
+
 ## Canonical Laws and Cardless Primitives (`AS3.LAWS.v1`)
 
 `asodya_ui` enforces `AS3.LAWS.v1` (Hippocampus `9a9a1a81e255429dbc57e910fdeb4ccf`):
