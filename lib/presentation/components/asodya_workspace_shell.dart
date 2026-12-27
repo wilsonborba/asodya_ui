@@ -17,6 +17,7 @@ import 'asodya_shell_view_models.dart';
 import 'asodya_truncated_text.dart';
 import 'asodya_user_avatar.dart';
 import 'asodya_version_label.dart';
+import 'asodya_workspace_search_field.dart';
 
 /// Responsive authenticated workspace chrome for both Auth-First portals
 /// (`supports`, `profile`, `admin` with no landing page) and Hybrid Asodya
@@ -37,11 +38,26 @@ class AsodyaWorkspaceShell extends StatefulWidget {
   const AsodyaWorkspaceShell({
     super.key,
     required this.app,
-    required this.items,
+    this.items = const <AsodyaWorkspaceNavItem>[],
     required this.activeItemId,
     required this.body,
     required this.version,
     required this.deployedAt,
+    this.sidebarSections,
+    this.proportionalSidebar = false,
+    this.useEndDrawer = false,
+    this.sidebarStatusCard,
+    this.searchController,
+    this.searchFocusNode,
+    this.searchHint,
+    this.searchShortcutBadge,
+    this.onSearchChanged,
+    this.onSearchSubmitted,
+    this.onSearchClear,
+    this.primaryAction,
+    this.languageSelector,
+    this.drawerPreferencesExtra,
+    this.avatarUrlOverride,
     this.user,
     this.accessLevel,
     this.title,
@@ -70,11 +86,24 @@ class AsodyaWorkspaceShell extends StatefulWidget {
 
   static const double expandedSidebarWidth = 248.0;
   static const double collapsedRailWidth = 68.0;
+  static const double mobileDrawerWidth = 288.0;
+
+  /// Annotations-style proportional desktop sidebar width helper.
+  static double proportionalSidebarWidthFor(double screenWidth) =>
+      (screenWidth * 0.185).clamp(220.0, 280.0);
 
   static const Key sidebarKey =
       ValueKey<String>('asodya_workspace_shell_sidebar');
   static const Key sidebarToggleKey =
       ValueKey<String>('asodya_workspace_shell_sidebar_toggle');
+  static const Key sidebarStatusCardKey =
+      ValueKey<String>('asodya_workspace_shell_status_card');
+  static const Key drawerStatusCardKey =
+      ValueKey<String>('asodya_workspace_shell_drawer_status_card');
+  static const Key topBarSearchKey =
+      ValueKey<String>('asodya_workspace_shell_search');
+  static const Key primaryActionKey =
+      ValueKey<String>('asodya_workspace_shell_primary_action');
   static const Key tabletRailKey =
       ValueKey<String>('asodya_workspace_shell_tablet_rail');
   static const Key mobileBottomBarKey =
@@ -112,11 +141,46 @@ class AsodyaWorkspaceShell extends StatefulWidget {
 
   final AsodyaAppId app;
   final List<AsodyaWorkspaceNavItem> items;
+  final List<AsodyaSidebarSection>? sidebarSections;
   final String activeItemId;
   final Widget body;
   final String version;
   final DateTime deployedAt;
   final AsodyaUserProfile? user;
+
+  /// Enables Annotations-pattern proportional sidebar width on desktop
+  /// (`(width * 0.185).clamp(220.0, 280.0)`) and `288px` drawer on mobile/tablet.
+  final bool proportionalSidebar;
+
+  /// Mounts the mobile/tablet navigation drawer on `Scaffold.endDrawer` with a
+  /// right-aligned `44x44` bordered toggle and left-aligned brand lockup.
+  final bool useEndDrawer;
+
+  /// Optional compact status widget pinned above the footer in expanded
+  /// sidebars and drawers (for example [AsodyaSidebarStatusCard]).
+  final Widget? sidebarStatusCard;
+
+  /// Optional integrated search input rendered inside the desktop/tablet bar.
+  final TextEditingController? searchController;
+  final FocusNode? searchFocusNode;
+  final String? searchHint;
+  final String? searchShortcutBadge;
+  final ValueChanged<String>? onSearchChanged;
+  final ValueChanged<String>? onSearchSubmitted;
+  final VoidCallback? onSearchClear;
+
+  /// Optional primary CTA widget rendered on the right of the top bar.
+  final Widget? primaryAction;
+
+  /// Optional language selector rendered on desktop and inside the drawer.
+  final Widget? languageSelector;
+
+  /// Optional extra preferences section rendered inside the slide drawer.
+  final Widget? drawerPreferencesExtra;
+
+  /// Optional explicit versioned avatar URL override forwarded to
+  /// [AsodyaUserAvatar].
+  final String? avatarUrlOverride;
 
   /// Explicit access level override. When null, reads [user]?.accessLevel.
   /// Admin portal navigation is rendered strictly when this resolves to `1`.
@@ -210,16 +274,109 @@ class _AsodyaWorkspaceShellState extends State<AsodyaWorkspaceShell> {
     }
   }
 
+  List<AsodyaWorkspaceNavItem> get _allNavItems {
+    if (widget.sidebarSections != null && widget.sidebarSections!.isNotEmpty) {
+      return <AsodyaWorkspaceNavItem>[
+        for (final AsodyaSidebarSection section in widget.sidebarSections!)
+          ...section.items,
+      ];
+    }
+    return widget.items;
+  }
+
+  bool get _hasTopBarSearch =>
+      widget.searchController != null ||
+      widget.searchHint != null ||
+      widget.onSearchChanged != null;
+
   List<AsodyaWorkspaceNavItem> get _mobileBottomItems {
-    return widget.items
+    return _allNavItems
         .where((AsodyaWorkspaceNavItem item) => item.showInMobileBottomBar)
         .take(5)
         .toList();
   }
 
+  List<Widget> _buildNavEntries({
+    required AsodyaColorTokens colors,
+    required TextTheme textTheme,
+    required bool compact,
+    required bool closeDrawerOnTap,
+    required bool includeKeys,
+  }) {
+    final List<AsodyaSidebarSection>? sections = widget.sidebarSections;
+    if (sections == null || sections.isEmpty) {
+      return <Widget>[
+        for (final AsodyaWorkspaceNavItem item in widget.items)
+          _WorkspaceNavRow(
+            key: includeKeys ? AsodyaWorkspaceShell.navItemKey(item.id) : null,
+            icon: item.icon,
+            label: item.label,
+            tooltip: item.tooltip ?? item.label,
+            badgeLabel: item.badgeLabel,
+            active: widget.activeItemId == item.id,
+            compact: compact,
+            onTap: () => _handleItemTap(item, closeDrawer: closeDrawerOnTap),
+          ),
+      ];
+    }
+
+    final List<Widget> widgets = <Widget>[];
+    for (int i = 0; i < sections.length; i++) {
+      final AsodyaSidebarSection section = sections[i];
+      if (i > 0) {
+        widgets.add(
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: AsodyaSpacing.sm),
+            child: Divider(height: 1, color: colors.border),
+          ),
+        );
+      }
+      if (!compact &&
+          section.title != null &&
+          section.title!.trim().isNotEmpty) {
+        widgets.add(
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AsodyaSpacing.sm,
+              AsodyaSpacing.xs,
+              AsodyaSpacing.sm,
+              AsodyaSpacing.xs,
+            ),
+            child: Text(
+              section.title!.toUpperCase(),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: textTheme.labelSmall?.copyWith(
+                color: colors.inkMuted,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 0.9,
+              ),
+            ),
+          ),
+        );
+      }
+      for (final AsodyaWorkspaceNavItem item in section.items) {
+        widgets.add(
+          _WorkspaceNavRow(
+            key: includeKeys ? AsodyaWorkspaceShell.navItemKey(item.id) : null,
+            icon: item.icon,
+            label: item.label,
+            tooltip: item.tooltip ?? item.label,
+            badgeLabel: item.badgeLabel,
+            active: widget.activeItemId == item.id,
+            compact: compact,
+            onTap: () => _handleItemTap(item, closeDrawer: closeDrawerOnTap),
+          ),
+        );
+      }
+    }
+    return widgets;
+  }
+
   Widget _buildSidebar({
     required BuildContext context,
     required AsodyaThemeExtension ext,
+    required double viewportWidth,
     required bool compact,
     required bool allowCollapseToggle,
     required bool closeDrawerOnTap,
@@ -227,9 +384,15 @@ class _AsodyaWorkspaceShellState extends State<AsodyaWorkspaceShell> {
   }) {
     final AsodyaColorTokens tokens = ext.colors;
     final TextTheme textTheme = Theme.of(context).textTheme;
+    final double expandedWidth = widget.proportionalSidebar
+        ? AsodyaWorkspaceShell.proportionalSidebarWidthFor(viewportWidth)
+        : AsodyaWorkspaceShell.expandedSidebarWidth;
     final double targetWidth = compact
         ? AsodyaWorkspaceShell.collapsedRailWidth
-        : AsodyaWorkspaceShell.expandedSidebarWidth;
+        : expandedWidth;
+    final double headerHeight = widget.proportionalSidebar
+        ? 60.0
+        : AsodyaSpacing.topBarHeight;
 
     return AnimatedContainer(
       key: containerKey,
@@ -249,7 +412,7 @@ class _AsodyaWorkspaceShellState extends State<AsodyaWorkspaceShell> {
             children: <Widget>[
               // Sidebar brand header.
               Container(
-                height: AsodyaSpacing.topBarHeight,
+                height: headerHeight,
                 padding: EdgeInsets.symmetric(
                   horizontal:
                       renderCompact ? AsodyaSpacing.sm : AsodyaSpacing.md,
@@ -327,22 +490,13 @@ class _AsodyaWorkspaceShellState extends State<AsodyaWorkspaceShell> {
               Expanded(
                 child: ListView(
                   padding: const EdgeInsets.all(AsodyaSpacing.sm),
-                  children: <Widget>[
-                    for (final AsodyaWorkspaceNavItem item in widget.items)
-                      _WorkspaceNavRow(
-                        key: AsodyaWorkspaceShell.navItemKey(item.id),
-                        icon: item.icon,
-                        label: item.label,
-                        tooltip: item.tooltip ?? item.label,
-                        badgeLabel: item.badgeLabel,
-                        active: widget.activeItemId == item.id,
-                        compact: renderCompact,
-                        onTap: () => _handleItemTap(
-                          item,
-                          closeDrawer: closeDrawerOnTap,
-                        ),
-                      ),
-                  ],
+                  children: _buildNavEntries(
+                    colors: tokens,
+                    textTheme: textTheme,
+                    compact: renderCompact,
+                    closeDrawerOnTap: closeDrawerOnTap,
+                    includeKeys: true,
+                  ),
                 ),
               ),
               // Built-in ecosystem shortcuts: Profile, Support, Admin (accessLevel == 1).
@@ -391,6 +545,19 @@ class _AsodyaWorkspaceShellState extends State<AsodyaWorkspaceShell> {
                   ),
                 ),
               ],
+              if (!renderCompact && widget.sidebarStatusCard != null)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    AsodyaSpacing.sm,
+                    0,
+                    AsodyaSpacing.sm,
+                    AsodyaSpacing.sm,
+                  ),
+                  child: KeyedSubtree(
+                    key: AsodyaWorkspaceShell.sidebarStatusCardKey,
+                    child: widget.sidebarStatusCard!,
+                  ),
+                ),
               // Version footer (Rule 29 single-line display).
               Container(
                 padding: EdgeInsets.symmetric(
@@ -434,8 +601,14 @@ class _AsodyaWorkspaceShellState extends State<AsodyaWorkspaceShell> {
 
   Widget _buildDrawer(BuildContext context, AsodyaThemeExtension ext) {
     final AsodyaColorTokens tokens = ext.colors;
+    final TextTheme textTheme = Theme.of(context).textTheme;
+    final double screenWidth = MediaQuery.sizeOf(context).width;
+    final double drawerWidth = widget.proportionalSidebar || widget.useEndDrawer
+        ? AsodyaWorkspaceShell.mobileDrawerWidth.clamp(240.0, screenWidth)
+        : 304.0;
     return Drawer(
       key: AsodyaWorkspaceShell.mobileDrawerKey,
+      width: drawerWidth,
       backgroundColor: tokens.surfaceL1,
       surfaceTintColor: Colors.transparent,
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
@@ -443,7 +616,9 @@ class _AsodyaWorkspaceShellState extends State<AsodyaWorkspaceShell> {
         child: Column(
           children: <Widget>[
             Container(
-              height: AsodyaSpacing.mobileHeaderHeight,
+              height: widget.useEndDrawer || widget.proportionalSidebar
+                  ? 60.0
+                  : AsodyaSpacing.mobileHeaderHeight,
               padding: const EdgeInsets.symmetric(horizontal: AsodyaSpacing.md),
               decoration: BoxDecoration(
                 border: Border(bottom: BorderSide(color: tokens.border)),
@@ -451,24 +626,33 @@ class _AsodyaWorkspaceShellState extends State<AsodyaWorkspaceShell> {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: <Widget>[
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: <Widget>[
-                      AsodyaLogo(widget.app, size: 24),
-                      const SizedBox(width: AsodyaSpacing.sm),
-                      Text(
-                        widget.app.displayName,
-                        style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                  Expanded(
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        AsodyaLogo(widget.app, size: 24),
+                        const SizedBox(width: AsodyaSpacing.sm),
+                        Flexible(
+                          child: Text(
+                            widget.app.displayName,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: textTheme.titleMedium?.copyWith(
                               color: tokens.inkPrimary,
                               fontWeight: FontWeight.w700,
                             ),
-                      ),
-                    ],
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
+                  const SizedBox(width: AsodyaSpacing.xs),
                   _RailIconButton(
                     key: AsodyaWorkspaceShell.mobileDrawerCloseKey,
                     icon: AsodyaIcons.close,
                     tooltip: 'Close menu',
+                    size: widget.useEndDrawer ? 44.0 : 34.0,
+                    iconSize: widget.useEndDrawer ? 18.0 : 16.0,
                     onPressed: () => Navigator.of(context).maybePop(),
                   ),
                 ],
@@ -478,16 +662,13 @@ class _AsodyaWorkspaceShellState extends State<AsodyaWorkspaceShell> {
               child: ListView(
                 padding: const EdgeInsets.all(AsodyaSpacing.sm),
                 children: <Widget>[
-                  for (final AsodyaWorkspaceNavItem item in widget.items)
-                    _WorkspaceNavRow(
-                      icon: item.icon,
-                      label: item.label,
-                      tooltip: item.tooltip ?? item.label,
-                      badgeLabel: item.badgeLabel,
-                      active: widget.activeItemId == item.id,
-                      compact: false,
-                      onTap: () => _handleItemTap(item, closeDrawer: true),
-                    ),
+                  ..._buildNavEntries(
+                    colors: tokens,
+                    textTheme: textTheme,
+                    compact: false,
+                    closeDrawerOnTap: true,
+                    includeKeys: false,
+                  ),
                   if (widget.showEcosystemShortcuts) ...<Widget>[
                     Padding(
                       padding: const EdgeInsets.symmetric(
@@ -544,9 +725,26 @@ class _AsodyaWorkspaceShellState extends State<AsodyaWorkspaceShell> {
                       },
                     ),
                   ],
+                  if (widget.drawerPreferencesExtra != null) ...<Widget>[
+                    const SizedBox(height: AsodyaSpacing.sm),
+                    widget.drawerPreferencesExtra!,
+                  ],
                 ],
               ),
             ),
+            if (widget.sidebarStatusCard != null)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  AsodyaSpacing.sm,
+                  0,
+                  AsodyaSpacing.sm,
+                  AsodyaSpacing.sm,
+                ),
+                child: KeyedSubtree(
+                  key: AsodyaWorkspaceShell.drawerStatusCardKey,
+                  child: widget.sidebarStatusCard!,
+                ),
+              ),
             Container(
               width: double.infinity,
               padding: const EdgeInsets.all(AsodyaSpacing.md),
@@ -570,12 +768,54 @@ class _AsodyaWorkspaceShellState extends State<AsodyaWorkspaceShell> {
     AsodyaThemeExtension ext,
     bool isDesktop,
     bool isMobile,
+    double viewportWidth,
   ) {
     final AsodyaColorTokens tokens = ext.colors;
     final TextTheme textTheme = Theme.of(context).textTheme;
-    final double barHeight = isMobile
-        ? AsodyaSpacing.mobileHeaderHeight
-        : AsodyaSpacing.topBarHeight;
+    final bool useAnnotationsBarMetrics =
+        widget.proportionalSidebar || widget.useEndDrawer || _hasTopBarSearch;
+    final double barHeight = useAnnotationsBarMetrics
+        ? (isDesktop ? 60.0 : 64.0)
+        : (isMobile
+            ? AsodyaSpacing.mobileHeaderHeight
+            : AsodyaSpacing.topBarHeight);
+
+    final Widget drawerToggleButton = _RailIconButton(
+      key: AsodyaWorkspaceShell.mobileDrawerButtonKey,
+      icon: AsodyaIcons.menu,
+      tooltip: 'Open workspace menu',
+      size: widget.useEndDrawer || useAnnotationsBarMetrics ? 44.0 : 34.0,
+      iconSize: widget.useEndDrawer || useAnnotationsBarMetrics ? 18.0 : 16.0,
+      onPressed: () {
+        if (widget.useEndDrawer) {
+          _scaffoldKey.currentState?.openEndDrawer();
+        } else {
+          _scaffoldKey.currentState?.openDrawer();
+        }
+      },
+    );
+
+    final Widget titleOrBrand = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        if (isMobile || (widget.useEndDrawer && !isDesktop)) ...<Widget>[
+          AsodyaLogo(widget.app, size: 22),
+          const SizedBox(width: AsodyaSpacing.sm),
+        ],
+        Flexible(
+          child: widget.leadingBreadcrumb ??
+              AsodyaTruncatedText(
+                widget.title ?? widget.app.displayName,
+                style: textTheme.titleMedium?.copyWith(
+                  color: tokens.inkPrimary,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+        ),
+      ],
+    );
+
+    final bool showInlineSearch = _hasTopBarSearch && viewportWidth >= 680.0;
 
     return Container(
       height: barHeight,
@@ -588,31 +828,44 @@ class _AsodyaWorkspaceShellState extends State<AsodyaWorkspaceShell> {
       ),
       child: Row(
         children: <Widget>[
-          if (!isDesktop) ...<Widget>[
-            _RailIconButton(
-              key: AsodyaWorkspaceShell.mobileDrawerButtonKey,
-              icon: AsodyaIcons.menu,
-              tooltip: 'Open workspace menu',
-              onPressed: () => _scaffoldKey.currentState?.openDrawer(),
+          if (!isDesktop && !widget.useEndDrawer) ...<Widget>[
+            drawerToggleButton,
+            const SizedBox(width: AsodyaSpacing.sm),
+          ],
+          if (showInlineSearch) ...<Widget>[
+            Flexible(flex: 0, child: titleOrBrand),
+            const SizedBox(width: AsodyaSpacing.lg),
+            Expanded(
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: AsodyaWorkspaceSearchField(
+                  key: AsodyaWorkspaceShell.topBarSearchKey,
+                  controller: widget.searchController,
+                  focusNode: widget.searchFocusNode,
+                  hintText: widget.searchHint ?? 'Search...',
+                  shortcutBadge: widget.searchShortcutBadge,
+                  onChanged: widget.onSearchChanged,
+                  onSubmitted: widget.onSearchSubmitted,
+                  onClear: widget.onSearchClear,
+                ),
+              ),
+            ),
+            const SizedBox(width: AsodyaSpacing.md),
+          ] else
+            Expanded(child: titleOrBrand),
+          if (widget.topBarActions.isNotEmpty) ...<Widget>[
+            ...widget.topBarActions,
+            const SizedBox(width: AsodyaSpacing.sm),
+          ],
+          if (widget.primaryAction != null && !isMobile) ...<Widget>[
+            KeyedSubtree(
+              key: AsodyaWorkspaceShell.primaryActionKey,
+              child: widget.primaryAction!,
             ),
             const SizedBox(width: AsodyaSpacing.sm),
           ],
-          if (isMobile) ...<Widget>[
-            AsodyaLogo(widget.app, size: 22),
-            const SizedBox(width: AsodyaSpacing.sm),
-          ],
-          Expanded(
-            child: widget.leadingBreadcrumb ??
-                AsodyaTruncatedText(
-                  widget.title ?? widget.app.displayName,
-                  style: textTheme.titleMedium?.copyWith(
-                    color: tokens.inkPrimary,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-          ),
-          if (widget.topBarActions.isNotEmpty) ...<Widget>[
-            ...widget.topBarActions,
+          if (isDesktop && widget.languageSelector != null) ...<Widget>[
+            widget.languageSelector!,
             const SizedBox(width: AsodyaSpacing.sm),
           ],
           if (!isMobile &&
@@ -634,6 +887,7 @@ class _AsodyaWorkspaceShellState extends State<AsodyaWorkspaceShell> {
               accessLevelOverride: widget.effectiveAccessLevel,
               size: isMobile ? 30 : 34,
               apiBaseUrl: widget.apiBaseUrl,
+              avatarUrl: widget.avatarUrlOverride,
               imageProviderOverride: widget.avatarImageProviderOverride,
               showAdminLink: widget.canShowAdmin,
               onOpenUri: widget.onOpenUri,
@@ -650,6 +904,10 @@ class _AsodyaWorkspaceShellState extends State<AsodyaWorkspaceShell> {
               variant: AsodyaButtonVariant.primary,
               onPressed: widget.onSignIn,
             ),
+          if (!isDesktop && widget.useEndDrawer) ...<Widget>[
+            const SizedBox(width: AsodyaSpacing.sm),
+            drawerToggleButton,
+          ],
         ],
       ),
     );
@@ -707,7 +965,12 @@ class _AsodyaWorkspaceShellState extends State<AsodyaWorkspaceShell> {
         return Scaffold(
           key: _scaffoldKey,
           backgroundColor: tokens.canvas,
-          drawer: isDesktop ? null : _buildDrawer(context, ext),
+          drawer: (!isDesktop && !widget.useEndDrawer)
+              ? _buildDrawer(context, ext)
+              : null,
+          endDrawer: (!isDesktop && widget.useEndDrawer)
+              ? _buildDrawer(context, ext)
+              : null,
           bottomNavigationBar: isMobile &&
                   widget.showMobileBottomBar &&
                   bottomItems.length >= 2
@@ -721,6 +984,7 @@ class _AsodyaWorkspaceShellState extends State<AsodyaWorkspaceShell> {
                   _buildSidebar(
                     context: context,
                     ext: ext,
+                    viewportWidth: width,
                     compact: _collapsed,
                     allowCollapseToggle: true,
                     closeDrawerOnTap: false,
@@ -730,6 +994,7 @@ class _AsodyaWorkspaceShellState extends State<AsodyaWorkspaceShell> {
                   _buildSidebar(
                     context: context,
                     ext: ext,
+                    viewportWidth: width,
                     compact: true,
                     allowCollapseToggle: false,
                     closeDrawerOnTap: false,
@@ -738,7 +1003,7 @@ class _AsodyaWorkspaceShellState extends State<AsodyaWorkspaceShell> {
                 Expanded(
                   child: Column(
                     children: <Widget>[
-                      _buildTopBar(context, ext, isDesktop, isMobile),
+                      _buildTopBar(context, ext, isDesktop, isMobile, width),
                       Expanded(
                         child: Row(
                           children: <Widget>[
@@ -1000,11 +1265,15 @@ class _RailIconButton extends StatefulWidget {
     required this.icon,
     required this.tooltip,
     required this.onPressed,
+    this.size = 34.0,
+    this.iconSize = 16.0,
   });
 
   final AsodyaIconData icon;
   final String tooltip;
   final VoidCallback onPressed;
+  final double size;
+  final double iconSize;
 
   @override
   State<_RailIconButton> createState() => _RailIconButtonState();
@@ -1050,8 +1319,8 @@ class _RailIconButtonState extends State<_RailIconButton> {
             child: AnimatedContainer(
               duration: ext.motion.effectiveFast,
               curve: ext.motion.standardCurve,
-              width: 34,
-              height: 34,
+              width: widget.size,
+              height: widget.size,
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 color: _hovered ? tokens.surfaceL2 : Colors.transparent,
@@ -1063,7 +1332,7 @@ class _RailIconButtonState extends State<_RailIconButton> {
               ),
               child: AsodyaIcon(
                 widget.icon,
-                size: 16,
+                size: widget.iconSize,
                 color: tokens.inkPrimary,
               ),
             ),
