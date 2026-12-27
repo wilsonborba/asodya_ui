@@ -12,8 +12,10 @@ import '../icons/asodya_icon_data.dart';
 import '../icons/asodya_icons.dart';
 import 'asodya_badge.dart';
 import 'asodya_button.dart';
+import 'asodya_language_selector.dart';
 import 'asodya_logo.dart';
 import 'asodya_shell_view_models.dart';
+import 'asodya_theme_toggle.dart';
 import 'asodya_truncated_text.dart';
 import 'asodya_user_avatar.dart';
 import 'asodya_version_label.dart';
@@ -56,6 +58,9 @@ class AsodyaWorkspaceShell extends StatefulWidget {
     this.onSearchClear,
     this.primaryAction,
     this.languageSelector,
+    this.activeLanguageCode,
+    this.languageOptions = AsodyaLanguageOption.defaults,
+    this.onSelectLanguage,
     this.drawerPreferencesExtra,
     this.avatarUrlOverride,
     this.user,
@@ -130,6 +135,8 @@ class AsodyaWorkspaceShell extends StatefulWidget {
       ValueKey<String>('asodya_workspace_shell_version_label');
   static const Key drawerVersionLabelKey =
       ValueKey<String>('asodya_workspace_shell_drawer_version_label');
+  static const Key themeToggleKey =
+      ValueKey<String>('asodya_workspace_shell_theme_toggle');
   static const Key secondaryPaneKey =
       ValueKey<String>('asodya_workspace_shell_secondary_pane');
 
@@ -174,6 +181,15 @@ class AsodyaWorkspaceShell extends StatefulWidget {
 
   /// Optional language selector rendered on desktop and inside the drawer.
   final Widget? languageSelector;
+
+  /// Canonical ISO 639-1 active language code used by [AsodyaLanguageSelector].
+  final String? activeLanguageCode;
+
+  /// Language choices displayed by [AsodyaLanguageSelector].
+  final List<AsodyaLanguageOption> languageOptions;
+
+  /// Callback invoked when the user chooses a language option.
+  final ValueChanged<String>? onSelectLanguage;
 
   /// Optional extra preferences section rendered inside the slide drawer.
   final Widget? drawerPreferencesExtra;
@@ -705,29 +721,58 @@ class _AsodyaWorkspaceShellState extends State<AsodyaWorkspaceShell> {
                         onTap: () => _handleAdminTap(closeDrawer: true),
                       ),
                   ],
-                  if (widget.showThemeToggle &&
-                      widget.onToggleTheme != null) ...<Widget>[
+                  if ((widget.activeLanguageCode != null &&
+                          widget.onSelectLanguage != null) ||
+                      (widget.showThemeToggle &&
+                          widget.onToggleTheme != null) ||
+                      widget.drawerPreferencesExtra != null) ...<Widget>[
                     Padding(
                       padding: const EdgeInsets.symmetric(
                         vertical: AsodyaSpacing.sm,
                       ),
                       child: Divider(height: 1, color: tokens.border),
                     ),
-                    _WorkspaceNavRow(
-                      icon: ext.isDark ? AsodyaIcons.sun : AsodyaIcons.moon,
-                      label: ext.isDark ? 'Light Mode' : 'Dark Mode',
-                      tooltip: ext.isDark ? 'Light Mode' : 'Dark Mode',
-                      active: false,
-                      compact: false,
-                      onTap: () {
-                        Navigator.of(context).maybePop();
-                        widget.onToggleTheme?.call();
-                      },
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(
+                        AsodyaSpacing.sm,
+                        0,
+                        AsodyaSpacing.sm,
+                        AsodyaSpacing.sm,
+                      ),
+                      child: Text(
+                        'PREFERENCES',
+                        style: textTheme.labelSmall?.copyWith(
+                          color: tokens.inkMuted,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 0.9,
+                        ),
+                      ),
                     ),
-                  ],
-                  if (widget.drawerPreferencesExtra != null) ...<Widget>[
-                    const SizedBox(height: AsodyaSpacing.sm),
-                    widget.drawerPreferencesExtra!,
+                    if (widget.activeLanguageCode != null &&
+                        widget.onSelectLanguage != null) ...<Widget>[
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AsodyaSpacing.xs,
+                        ),
+                        child: AsodyaLanguageSelector.segmented(
+                          activeLanguageCode: widget.activeLanguageCode!,
+                          options: widget.languageOptions,
+                          onSelected: widget.onSelectLanguage!,
+                        ),
+                      ),
+                      const SizedBox(height: AsodyaSpacing.sm),
+                    ],
+                    if (widget.showThemeToggle && widget.onToggleTheme != null)
+                      AsodyaThemeToggle.drawerRow(
+                        onPressed: () {
+                          Navigator.of(context).maybePop();
+                          widget.onToggleTheme?.call();
+                        },
+                      ),
+                    if (widget.drawerPreferencesExtra != null) ...<Widget>[
+                      const SizedBox(height: AsodyaSpacing.sm),
+                      widget.drawerPreferencesExtra!,
+                    ],
                   ],
                 ],
               ),
@@ -864,18 +909,24 @@ class _AsodyaWorkspaceShellState extends State<AsodyaWorkspaceShell> {
             ),
             const SizedBox(width: AsodyaSpacing.sm),
           ],
-          if (isDesktop && widget.languageSelector != null) ...<Widget>[
+          if (isDesktop &&
+              widget.activeLanguageCode != null &&
+              widget.onSelectLanguage != null) ...<Widget>[
+            AsodyaLanguageSelector(
+              activeLanguageCode: widget.activeLanguageCode!,
+              options: widget.languageOptions,
+              onSelected: widget.onSelectLanguage!,
+            ),
+            const SizedBox(width: AsodyaSpacing.sm),
+          ] else if (isDesktop && widget.languageSelector != null) ...<Widget>[
             widget.languageSelector!,
             const SizedBox(width: AsodyaSpacing.sm),
           ],
-          if (!isMobile &&
+          if (isDesktop &&
               widget.showThemeToggle &&
               widget.onToggleTheme != null) ...<Widget>[
-            _RailIconButton(
-              icon: ext.isDark ? AsodyaIcons.sun : AsodyaIcons.moon,
-              tooltip: ext.isDark
-                  ? 'Switch to Light Mode'
-                  : 'Switch to Dark Mode',
+            AsodyaThemeToggle(
+              key: AsodyaWorkspaceShell.themeToggleKey,
               onPressed: widget.onToggleTheme!,
             ),
             const SizedBox(width: AsodyaSpacing.sm),
